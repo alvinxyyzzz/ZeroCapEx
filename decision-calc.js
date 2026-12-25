@@ -45,9 +45,11 @@ el('method').addEventListener('change',()=>{fields();render()});
 el('calc-reset').onclick=()=>{el('calc-form').reset();el('finance-form').reset();fields();render()};
 el('add-scenario').onclick=()=>{
  const {x,e,f,error}=render();if(error)return;const title=txt('measure-title');if(!title){el('calc-message').textContent='Name this measure before adding it.';el('measure-title').focus();return;}
- d.dispatchEvent(new CustomEvent('zc:add-measure',{detail:{title,system:({energy:'Electricity',lighting:'Lighting',air:'Compressed air'})[x.method],source:'User-supplied screening scenario',notes:(txt('boundary')||'Boundary not documented')+' | '+notes[x.method],energyKwh:e.energyKwh,emissionT:e.emissionT,currency:x.currency,equipmentCapex:x.equipment,otherCapex:x.other,annualBenefit:f.annualBenefit,recurringCost:x.recurring,life:x.life,overlap:txt('overlap')}}));
+ d.dispatchEvent(new CustomEvent('zc:add-measure',{detail:{title,system:({energy:'Electricity',lighting:'Lighting',air:'Compressed air'})[x.method],source:'User-supplied screening scenario',notes:(txt('boundary')||'Boundary not documented')+' | '+notes[x.method]+' | Tariff reference: '+(txt('tariff-source')||'Not documented')+' | Factor reference/year/basis: '+(txt('factor-source')||'Not documented'),energyKwh:e.energyKwh,emissionT:e.emissionT,currency:x.currency,equipmentCapex:x.equipment,otherCapex:x.other,annualBenefit:f.annualBenefit,recurringCost:x.recurring,life:x.life,overlap:txt('overlap')}}));
  el('calc-message').textContent='Scenario draft sent to action plan. Unknown values remain blank.';
 };
 d.addEventListener('zc:choose-method',e=>{const m=typeof e.detail==='string'?e.detail:e.detail?.method;const map={AIR_LEAK:'air',LIGHT_HOURS:'lighting'};if(map[m]){el('method').value=map[m];fields();render()}});
 fields();render();
+
+ document.querySelectorAll('#zc-calc-form,#zc-finance-form').forEach(form=>{const gate=form.querySelector('[data-zc-gate]');if(gate)gate.disabled=false});
 })();

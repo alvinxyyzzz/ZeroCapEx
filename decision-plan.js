@@ -97,4 +97,6 @@
  by('zp-clear').addEventListener('click',()=>{if(confirm('Clear every action and remove this device’s saved plan?')){rows=[];reset();try{localStorage.removeItem(key);}catch{notice('Session cleared. Local saved data could not be removed.');render();return;}notice('Plan cleared from this browser.');render();}});
  by('zp-csv').addEventListener('click',()=>{if(!rows.length){notice('Add an action before exporting.');return;}const cols=[...fields,'include'];const body=[cols.map(spreadsheetCell).join(','),...rows.map(r=>cols.map(k=>spreadsheetCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'})),a=E('a');a.href=url;a.download='ZeroCapEx-action-plan.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('CSV export requested by you.');});
  render();
+
+ document.querySelectorAll('#zp-form').forEach(form=>{const gate=form.querySelector('[data-zc-gate]');if(gate)gate.disabled=false});
 })();

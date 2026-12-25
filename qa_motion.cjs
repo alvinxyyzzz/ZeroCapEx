@@ -19,9 +19,9 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(host+base+'?v=4.0');
+   await page.goto(host+base+'?v=4.0.1');
    await page.waitForFunction(()=>document.querySelector('#count')?.textContent?.includes('3,008'));
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v4.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v4.0.1');
    // Use keyboard activation without Playwright scrolling the CTA into view first.
    const a=page.getByRole('link',{name:'Explore action plans'}), before=await page.evaluate(()=>scrollY);
    await a.evaluate(n=>n.click()); const snapshot=()=>page.evaluate(()=>({y:scrollY,focus:document.activeElement.id,hash:location.hash}));
@@ -37,7 +37,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
     await page.mouse.wheel(0,-30);await page.waitForTimeout(940);
     assert.notEqual((await snapshot()).hash,'#main','manual gesture interrupted in-page motion');
    }
-   await page.goto(host+base+'?v=4.0'); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0');
+   await page.goto(host+base+'?v=4.0.1'); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0.1');
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
    await page.locator('#practice-category').selectOption('air');
@@ -45,13 +45,13 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await chosen.getByRole('link').click(); await page.locator('#practice-back').waitFor();
    assert(new URL(page.url()).searchParams.get('fromCategory')==='air');
    await page.locator('#practice-back').click(); await page.locator('#practice-query').waitFor();
-   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0');
+   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0.1');
    assert.equal(await page.evaluate(()=>document.activeElement.id),chosenId);
    await q.fill('no such practice zzz');assert(await page.locator('#practice-empty').isVisible());await page.locator('#practice-clear').click();
    assert.equal(await page.locator('.practice-card:visible').count(),16);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); assert.deepEqual(errors,[]);
    console.log(name,'practice gallery, filters, return-to-card focus, clear, width, errors: pass');
-   await page.goto(host+base+'cases/in-cond-ca01/?v=4.0');
+   await page.goto(host+base+'cases/in-cond-ca01/?v=4.0.1');
    await page.getByRole('link',{name:'Compare similar cases'}).click();
    assert.equal(new URL(page.url()).pathname,base+'workspace/');
    assert.equal(await page.locator('#zc-match-system').inputValue(),'Compressed air');
@@ -85,6 +85,11 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.close();
   }
   const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
-  console.log('no-JS: 16 linked guides remain available'); await p.close();
+  console.log('no-JS: 16 linked guides remain available');
+  await p.goto(host+base+'workspace/?v=4.0.1');const forms=p.locator('main form');
+  assert.equal(await forms.count(),5);
+  for(const f of await forms.all()){assert.equal(await f.getAttribute('method'),'dialog');assert(await f.locator('fieldset[data-zc-gate]').isDisabled());}
+  assert(await p.locator('#zp-title').isDisabled()); assert(await p.locator('#zc-measure-title').isDisabled()); assert(await p.locator('#zc-fit-measure').isDisabled()); assert(await p.locator('#zc-match-system').isDisabled());
+  assert.equal(new URL(p.url()).search,'?v=4.0.1');console.log('No-JS fail-closed: all five interactive forms disabled, no network submission.'); await p.close();
  }finally{if(browser)await browser.close();srv.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

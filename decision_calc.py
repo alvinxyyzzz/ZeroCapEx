@@ -23,7 +23,7 @@ def markup(pre):
  <hr><div class="calc-grid"><label>Currency<select id="zc-currency"><option>USD</option><option>TWD</option><option>CNY</option><option>EUR</option><option>GBP</option><option>INR</option><option>JPY</option><option>VND</option><option>SGD</option><option>MYR</option><option>THB</option><option>KRW</option><option>AUD</option><option>CAD</option><option>IDR</option><option>PHP</option><option>HKD</option></select></label>
  <label>Electricity tariff (currency/kWh)<input id="zc-tariff" type="number" min="0" step="any" placeholder="Optional"></label>
  <label>Electricity emissions factor (kg CO₂e/kWh)<input id="zc-factor" type="number" min="0" step="any" placeholder="Optional"></label></div>
- <p class="small-note">Use a factor appropriate to location, year and accounting basis. Tariff estimates cover energy charges only; demand charges, taxes and incentives are excluded.</p><button class="btn" type="submit">Calculate scenario</button>
+ <div class="calc-grid"><label>Tariff reference and date (optional)<input id="zc-tariff-source" maxlength="160" placeholder="Tariff period and evidence reference"></label><label>Emission factor source, year and basis (optional)<input id="zc-factor-source" maxlength="160" placeholder="Grid factor reference and method"></label></div><p class="small-note">Use a factor appropriate to location, year and accounting basis. Tariff estimates cover energy charges only; demand charges, taxes and incentives are excluded.</p><button class="btn" type="submit">Calculate scenario</button>
  </form><div id="zc-eng-result" role="status" aria-live="polite" class="calc-metrics"></div>
 </section>
 <section class="decision-panel calc-panel" id="finance" aria-labelledby="finance-title">
