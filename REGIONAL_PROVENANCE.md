@@ -68,7 +68,7 @@ Province-classified records use physical-site evidence only. Previous records wi
 | Hainan | 7 | 7 |
 | Hebei | 8 | 9 |
 | Heilongjiang | 6 | 6 |
-| Henan | 8 | 9 |
+| Henan | 7 | 8 |
 | Hubei | 8 | 10 |
 | Hunan | 25 | 25 |
 | Inner Mongolia | 3 | 3 |
@@ -88,8 +88,10 @@ Province-classified records use physical-site evidence only. Previous records wi
 | Xinjiang | 3 | 3 |
 | Yunnan | 4 | 4 |
 | Zhejiang | 16 | 21 |
-| Not established | 6 | 92 |
+| Not established | 7 | 93 |
 
 Original guidance, tender or funding plans, assessments and reported implemented results are kept distinct. Published national/provincial databases and case guides are selectively cited: where full-document reuse was not authorized, only short original action descriptions and public factual fields are recorded. No private client资料, employee contact details, proprietary templates or raw reports containing personal data. A zero stated project investment does not imply zero labor or lifecycle expense; no blank was set to zero. CNY costs are nominal at source date. Negative extra electricity is not changed to a saving. Inconsistent or package-level amounts are held or marked with source context.
 
-Prior regional SHA-256 82e2406d5fa8525d2120e46489a42231e12f2ff5b4b5aa0c91ab4be07877ec5d; current regional SHA-256 ac3e6cd7ab513245b2848fc44461c21012680d1157f7a97820e89d7ad9f4d7d8. Original records verified unchanged, source-specific facts/currencies and identifiers preserved. Province query and source ledger appear in `provinceReview`; earlier location citations in `legacyProvinceEvidence`; acquisition metrics in `release62`.
+Prior regional SHA-256 82e2406d5fa8525d2120e46489a42231e12f2ff5b4b5aa0c91ab4be07877ec5d; current regional SHA-256 b53c804b24540bd5628e6a6be5748eb129074ce5da4ac29a0c25a15982e4d85d. Original records verified unchanged, source-specific facts/currencies and identifiers preserved. Province query and source ledger appear in `provinceReview`; earlier location citations in `legacyProvinceEvidence`; acquisition metrics in `release62`.
+
+Final location review: One MIIT boiler project names a producer group, not a physical site; it remains discoverable under Not established. Henan has 8 located records, and China has 93 with unestablished province. No total case or source count changed.
