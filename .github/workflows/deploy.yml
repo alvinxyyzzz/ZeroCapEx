@@ -20,6 +20,7 @@ jobs:
       - name: Verify JavaScript and evidence integrity
         run: |
           node --check app.js
+          node --check intro.js
           python3 validate.py
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -17,7 +17,7 @@ class Linker(HTMLParser):
   if tag=='a' and a.get('href','').startswith('/'):self.links.append(rel(urlsplit(a['href']).path))
 nlinks=0;paths=list(D.rglob('*.html'));indexed=0
 for path in paths:
- text=path.read_text();h=Linker();h.feed(text);assert '<h1>' in text and 'rel="canonical"' in text,path
+ text=path.read_text();h=Linker();h.feed(text);assert re.search(r'<h1(?:\s|>)',text) and 'rel="canonical"' in text,path
  for x in set(h.links):
   assert (D/x).exists(),(path,x);nlinks+=1
  for bad in ['drive.google.com','docs.google.com','/workspace/','/home/agent/','@outlook.com','@hotmail.com','RESET Carbon','Bearer ','-----BEGIN','PRIVATE KEY']:
