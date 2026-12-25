@@ -5,7 +5,7 @@
   const u=new URL(location.href);
   const oldHash = /^(#main|#filters|#cards|#result-title|#explorer-title|#quickFilters|#count|#record(?:[-_].*)?)$/i;
   if ([...u.searchParams.keys()].some(k=>keys.has(k)) || oldHash.test(u.hash)) {
-    const target = new URL('actions/',new URL('.',document.querySelector('link[rel=canonical]').href));
+    const target = new URL('actions/',new URL(document.querySelector('meta[name=zc-root]').content,location.origin));
     for (const [k,v] of u.searchParams) if(keys.has(k))target.searchParams.append(k,v);
     if(u.hash&&oldHash.test(u.hash))target.hash=u.hash;
     location.replace(target.href);return;

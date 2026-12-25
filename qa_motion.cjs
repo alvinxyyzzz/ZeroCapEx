@@ -44,7 +44,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(!await page.locator('#opening-skip').isVisible());
    await page.goForward();await page.waitForFunction(()=>document.querySelector('#q')?.value==='compressed air');
    await page.goto(host+base+'?q=compressed+air&library=full#main');
-   await page.waitForURL(u=>u.pathname===base+'actions/');
+   await page.waitForURL(u=>u.origin===host&&u.pathname===base+'actions/');
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
    assert.equal(new URL(page.url()).searchParams.get('library'),'full');
    assert.equal(new URL(page.url()).hash,'#main');
