@@ -42,9 +42,12 @@ if man.get('assets'):
   for n in ['style.css','icon.svg']:
    a=man['assets'][n];assert '/'+a['filename']+'"' in t,(f,n)
    assert not re.search(r'(?:href|src)="[^"]*/'+re.escape(n)+r'"',t),(f,n)
+  if f!=D/'launch-v3-1/index.html':
+   assert '/'+man['assets']['navigation.js']['filename']+'"' in t,f
+   assert (('/'+man['assets']['practice.js']['filename']+'"') in t)==f.is_relative_to(D/'practices'),f
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
    if f==D/'index.html':assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
  # Public data payload is not rewritten; fingerprint the search indexes too.
- redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=3.1' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
+ redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=3.2' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))

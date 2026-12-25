@@ -21,7 +21,15 @@ jobs:
         run: |
           node --check app.js
           node --check intro.js
+          node --check navigation.js
+          node --check practice.js
           python3 validate.py
+      - name: Exercise navigation on desktop, mobile and reduced motion
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/zc-browser" --ignore-scripts --no-audit --no-fund --no-package-lock playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_motion.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

@@ -1,0 +1,26 @@
+/* v3.2: motion explains the trip between surfaces, never the user's wheel. */
+html{scroll-padding-block-start:var(--zc-anchor-offset,76px)}
+.explore-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:13px 0 20px}
+.explore-heading .kicker{color:#356447;margin:0 0 5px;letter-spacing:.13em}
+.explore-heading h2{font-size:clamp(1.75rem,3.4vw,2.65rem);line-height:1.06;letter-spacing:-.045em;color:#112c21;margin:0}
+.explore-heading p:last-child{color:#42594c;font-size:.94rem;margin:0;max-width:42ch}
+main[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+main[tabindex="-1"]:focus-visible{outline:2px solid #508d55;outline-offset:-2px}
+.nav nav a,.entry-actions .cta,.btn{transition:color 150ms,background-color 150ms,border-color 150ms,box-shadow 150ms}
+.entry-actions .cta span[aria-hidden]{display:inline-block;transition:transform 220ms cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .entry-actions .cta:not(.secondary):hover span{transform:translateY(3px)}
+ .entry-actions .cta.secondary:hover span{transform:translateX(3px)}
+}
+@media(max-width:760px){.explore-heading{display:block;margin:8px 0 18px}.explore-heading p:last-child{margin-top:9px}html{scroll-padding-block-start:var(--zc-anchor-offset,12px)}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:zc-out 120ms ease-out both}
+ ::view-transition-new(root){animation:zc-in 185ms ease-out both}
+ @keyframes zc-out{to{opacity:0}}
+ @keyframes zc-in{from{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){
+ .nav nav a,.entry-actions .cta,.entry-actions .cta span[aria-hidden],.btn{transition:none}
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+}

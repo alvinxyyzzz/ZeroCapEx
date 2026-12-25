@@ -91,13 +91,20 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-v1.1.txt',f'Full ZeroCapEx v1.1 release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Original corpus edition counts exclude UK supplement. Current V1.1 counts include it.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'1.1','interfaceVersion':'3.1','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'1.1','interfaceVersion':'3.2','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
 # Immutable frontend assets prevent stale HTML/CSS/JS combinations at CDN edges.
 # Hash data first so the JS points at the exact indexes. Publish only immutable
 # current-release assets; remove the redundant staging filenames after linking.
+# Enrich already generated guides without changing their underlying evidence.
+from practice_ui import enhance
+enhance(D,pre)
+for name in ('navigation.js','practice.js'):
+    shutil.copyfile(B/name,D/name)
+with (D/'style.css').open('a') as bundle:
+    bundle.write('\n'+(B/'motion.css').read_text()+'\n'+(B/'practice.css').read_text())
 assets={}
 def fingerprint(name):
     p=D/name
@@ -113,17 +120,20 @@ script=ap.read_text()
 for name in ('search-index.json','extra-search.json'):
     script=script.replace(name,assets[name]['filename'])
 ap.write_text(script)
-for n in ('style.css','app.js','intro.js','icon.svg'):
+for n in ('style.css','app.js','intro.js','navigation.js','practice.js','icon.svg'):
     fingerprint(n)
 for file in D.rglob('*.html'):
     content=file.read_text()
-    for n in ('style.css','app.js','intro.js','icon.svg'):
+    nav='<script defer src="'+pre+'navigation.js"></script>'
+    practices='<script defer src="'+pre+'practice.js"></script>' if file.is_relative_to(D/'practices') else ''
+    content=content.replace('</body>',nav+practices+'</body>')
+    for n in ('style.css','app.js','intro.js','navigation.js','practice.js','icon.svg'):
         content=content.replace(pre+n,pre+assets[n]['filename'])
     file.write_text(content)
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
-target=pre+'?v=3.1'
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v3.1</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v3.1</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+target=pre+'?v=3.2'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v3.2</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v3.2</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -131,11 +141,11 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='3.1'
+M['interfaceVersion']='3.2'
 M['dataVersion']=M['version']
 M['assets']=assets
-M['freshEntryUrl']=root+'/?v=3.1'
+M['freshEntryUrl']=root+'/?v=3.2'
 M['entryRedirectUrl']=root+'/launch-v3-1/'
 put('manifest.json',js(M))
 print('Immutable frontend asset names:',', '.join(v['filename'] for v in assets.values()))
-print('Removed six redundant staging aliases:',removed,'bytes; launch path is a canonical forwarding page.')
+print('Removed redundant staging aliases:',removed,'bytes; launch path is a canonical forwarding page.')
