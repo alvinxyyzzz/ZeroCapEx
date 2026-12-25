@@ -23,6 +23,11 @@ jobs:
           node --check intro.js
           node --check navigation.js
           node --check practice.js
+          node --check decision-discover.js
+          node --check decision-calc.js
+          node --check decision-plan.js
+          node --check decision-nav.js
+          node qa_decision.cjs
           python3 validate.py
       - name: Exercise navigation on desktop, mobile and reduced motion
         env:

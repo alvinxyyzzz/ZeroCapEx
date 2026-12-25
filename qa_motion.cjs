@@ -19,9 +19,9 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(host+base+'?v=3.2');
+   await page.goto(host+base+'?v=4.0');
    await page.waitForFunction(()=>document.querySelector('#count')?.textContent?.includes('3,008'));
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v3.2');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v4.0');
    // Use keyboard activation without Playwright scrolling the CTA into view first.
    const a=page.getByRole('link',{name:'Explore action plans'}), before=await page.evaluate(()=>scrollY);
    await a.evaluate(n=>n.click()); const snapshot=()=>page.evaluate(()=>({y:scrollY,focus:document.activeElement.id,hash:location.hash}));
@@ -37,7 +37,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
     await page.mouse.wheel(0,-30);await page.waitForTimeout(940);
     assert.notEqual((await snapshot()).hash,'#main','manual gesture interrupted in-page motion');
    }
-   await page.goto(host+base+'?v=3.2'); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),'3.2');
+   await page.goto(host+base+'?v=4.0'); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0');
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
    await page.locator('#practice-category').selectOption('air');
@@ -45,12 +45,43 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await chosen.getByRole('link').click(); await page.locator('#practice-back').waitFor();
    assert(new URL(page.url()).searchParams.get('fromCategory')==='air');
    await page.locator('#practice-back').click(); await page.locator('#practice-query').waitFor();
-   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),'3.2');
+   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),'4.0');
    assert.equal(await page.evaluate(()=>document.activeElement.id),chosenId);
    await q.fill('no such practice zzz');assert(await page.locator('#practice-empty').isVisible());await page.locator('#practice-clear').click();
    assert.equal(await page.locator('.practice-card:visible').count(),16);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); assert.deepEqual(errors,[]);
    console.log(name,'practice gallery, filters, return-to-card focus, clear, width, errors: pass');
+   await page.goto(host+base+'cases/in-cond-ca01/?v=4.0');
+   await page.getByRole('link',{name:'Compare similar cases'}).click();
+   assert.equal(new URL(page.url()).pathname,base+'workspace/');
+   assert.equal(await page.locator('#zc-match-system').inputValue(),'Compressed air');
+   await page.locator('#zc-match-practice').selectOption('air-leaks');
+   await page.locator('#zc-case-form button[type=submit]').click();
+   await page.waitForFunction(()=>document.querySelector('#zc-case-status').textContent.includes('24,404 searched'),null,{timeout:15000});
+   assert(await page.locator('.zc-match-card').count()>0);
+   await page.locator('.zc-match-card').first().getByRole('button',{name:'Add research lead'}).click();
+   assert.equal(await page.locator('.zp-row').count(),1);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
+   await page.locator('.zp-row').first().getByRole('button',{name:'Remove'}).click();
+   await page.locator('#zc-fit-measure').selectOption('AIR_LEAK');await page.locator('#zc-fit-check').click();
+   assert((await page.locator('#zc-fit-result').innerText()).includes('before proceeding'));
+   for(const k of ['present','signal','constraints','data','owner'])await page.locator('[name="zc-fit-'+k+'"][value="yes"]').check();
+   await page.locator('#zc-fit-check').click();assert((await page.locator('#zc-fit-result').innerText()).toLowerCase().includes('does not establish feasibility'));
+   await page.locator('#zc-method').selectOption('lighting');
+   await page.locator('#zc-currency').selectOption('TWD');
+   for(const [k,v] of Object.entries({'measure-title':'Lighting fixture QA','power':'5','base-hours':'1000','after-hours':'600','tariff':'4','factor':'.5','equipment':'2000','other':'0','benefits':'0','recurring':'1000','life':'5'}))await page.locator('#zc-'+k).fill(v);
+   assert((await page.locator('#zc-eng-result').innerText()).includes('Not established'));await page.locator('#zc-matched').check();
+   const eng=await page.locator('#zc-eng-result').innerText(),fin=await page.locator('#zc-fin-result').innerText();
+   assert(eng.includes('2,000 kWh/year')&&eng.includes('1 tCO₂e/year'),eng);assert(fin.includes('7,000 TWD/year')&&fin.includes('0.2857143 years'),fin);
+   await page.locator('#zc-add-scenario').click();assert.equal(await page.locator('.zp-row').count(),1);
+   await page.locator('#zp-scenario-currency').fill('TWD');assert((await page.locator('#zp-held').innerText()).includes('Non-overlap review required'));
+   await page.locator('.zp-row').first().getByRole('button',{name:'Edit'}).click();await page.locator('#zp-overlapReview').check();await page.locator('#zp-save-row').click();
+   assert.equal(await page.locator('.zp-macc-svg').count(),1);assert((await page.locator('#zp-macc').innerText()).includes('-6,600'));
+   await page.locator('#zp-local-save').click();assert(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')));await page.reload();assert.equal(await page.locator('.zp-row').count(),1);
+   page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
+   console.log(name,'Phase 2 case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());

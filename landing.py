@@ -17,7 +17,7 @@ def landing(path, case):
         <a class="cta" href="#main">Explore action plans <span aria-hidden="true">↓</span></a>
         <a class="cta secondary" href="{path('practices/')}">Browse best practices <span aria-hidden="true">→</span></a>
       </div>
-      <div class="entry-assurance"><span>● Free to explore</span><span>● No sign-up</span><span>● Source-linked</span></div>
+      <a class="entry-workspace" href="{path('workspace/')}"><span>NEW · PHASE 02</span> Decision workspace →</a><div class="entry-assurance"><span>● Free to explore</span><span>● No sign-up</span><span>● Source-linked</span></div>
     </div>
     <div class="figure-panel" id="figurePanel">
       <div class="figure-top"><div><span class="figure-mark" aria-hidden="true"></span> THE ZERO CAPEX LENS <span class="figure-index"> / 01</span></div><button type="button" class="motion-button" id="motionControl" hidden>Replay animation</button></div>

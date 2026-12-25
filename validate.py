@@ -21,7 +21,7 @@ for path in paths:
  for x in set(h.links):
   assert (D/x).exists(),(path,x);nlinks+=1
  for bad in ['drive.google.com','docs.google.com','/workspace/','/home/agent/','@outlook.com','@hotmail.com','RESET Carbon','Bearer ','-----BEGIN','PRIVATE KEY']:
-  assert bad not in text,(path,bad)
+  assert bad not in text.replace(prefix+'/workspace/','/PUBLIC-DECISION-PAGE/'),(path,bad)
 for r in rows:
  assert (D/'cases'/r['slug']/'index.html').exists()
  assert r['sourceId'] in s and r['locator'] and r['scope'] and r['stage'] and r['status'],r['id']
@@ -48,10 +48,14 @@ if man.get('assets'):
   if f!=D/'launch-v3-1/index.html':
    for url in re.findall(r'<a\b[^>]*?\shref="([^"]*)"',t):
     if url.startswith(prefix+'/practices/'):
-     assert 'v=3.2' in url,(f,url)
+     assert 'v=4.0' in url,(f,url)
+  if f==D/'workspace/index.html':
+   for n in ['decision-calc.js','decision-plan.js','decision-discover.js','decision-nav.js']:
+    assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
+   for k in ['discover','fit','calculate','finance','plan','scenario']:assert 'id="'+k+'"' in t,k
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
    if f==D/'index.html':assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
  # Public data payload is not rewritten; fingerprint the search indexes too.
- redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=3.2' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
+ redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=4.0' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))
