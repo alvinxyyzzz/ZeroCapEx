@@ -92,7 +92,7 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-v1.1.txt',f'Full ZeroCapEx v1.1 release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Original corpus edition counts exclude UK supplement. Current V1.1 counts include it.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'1.1','interfaceVersion':'4.1.2','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'1.1','interfaceVersion':'5.0.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -110,7 +110,7 @@ decision_scripts=('decision-calc.js','decision-plan.js','decision-discover.js','
 for name in ('navigation.js','practice.js')+decision_scripts:
     shutil.copyfile(B/name,D/name)
 with (D/'style.css').open('a') as bundle:
-    bundle.write('\n'+(B/'motion.css').read_text()+'\n'+(B/'practice.css').read_text())
+    bundle.write('\n'+(B/'motion.css').read_text()+'\n'+(B/'practice.css').read_text()+'\n'+(B/'home5.css').read_text())
     for css in ('decision.css','decision-calc.css','decision-plan.css','decision-discover.css','calc41.css','plan41.css','evidence41.css'):
         if (B/css).exists():bundle.write('\n'+(B/css).read_text())
 assets={}
@@ -131,6 +131,8 @@ ap.write_text(script)
 for n in ('style.css','app.js','intro.js','navigation.js','practice.js','icon.svg')+decision_scripts:
     fingerprint(n)
 put('workspace/index.html',create(pre,root,shell,assets))
+from progressive import split
+split(D,root,pre)
 smp=D/'sitemap.xml';smp.write_text(smp.read_text().replace('</urlset>','<url><loc>'+esc(root+'/workspace/')+'</loc></url></urlset>'))
 # One current release; every visible product URL is clean and shareable.
 # A content identifier changes whenever application sources or input data change.
@@ -138,7 +140,7 @@ release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.
 release=hashlib.sha256(b''.join(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest() for p in release_inputs)).hexdigest()[:20]
 marker='<meta name="zc-build" content="'+release+'"><meta name="zc-root" content="'+esc(pre)+'">'
 bootstrap='<script>'+(B/'canonical-entry.js').read_text()+'</script>'
-put('current-release.json',js({'build':release,'interfaceVersion':'4.1.2'}))
+put('current-release.json',js({'build':release,'interfaceVersion':'5.0.0'}))
 shutil.copyfile(B/'latest-page.js',D/'latest-page.js')
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -152,7 +154,7 @@ for file in D.rglob('*.html'):
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
 target=pre
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v4.1.2</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v4.1.2</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v5.0.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v5.0.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -160,12 +162,13 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='4.1.2'
+M['interfaceVersion']='5.0.0'
 M['phase2']={'status':'public free beta','modules':['Similar Case Finder','Action Finder','Engineering Calculators','CAPEX & Payback Calculator','Action Plan Builder','MACC / Scenario Analysis'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['build']=release
 M['dataVersion']=M['version']
 M['assets']=assets
 M['freshEntryUrl']=root+'/'
+M['actionExplorerUrl']=root+'/actions/'
 M['entryRedirectUrl']=root+'/launch-v3-1/'
 put('manifest.json',js(M))
 print('Immutable frontend asset names:',', '.join(v['filename'] for v in assets.values()))

@@ -27,7 +27,7 @@ const {chromium}=require('playwright-core'),http=require('node:http'),fs=require
    browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
    const ctx=await browser.newContext(),p=await ctx.newPage();
    await p.goto(home);assert.match(await p.locator('h1').innerText(),/Legacy cached/);
-   await p.goto(home+'?v=4.1.2');await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await p.goto(home+'?v=5.0.0');await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
    assert.equal(p.url(),home);assert.equal(new URL(await p.evaluate(async()=>(await navigator.serviceWorker.ready).scope)).pathname,base);
    await p.goto('about:blank');await p.goto(home);assert.equal(p.url(),home);assert.equal(await p.locator('meta[name=zc-build]').getAttribute('content'),first);
    let k=requests.length;await p.goto(home+'workspace/?practice=air-leaks#fit');assert.equal(new URL(p.url()).search,'?practice=air-leaks');assert.equal(new URL(p.url()).hash,'#fit');

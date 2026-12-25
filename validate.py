@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, unquote
 from collections import Counter
 D=Path(__file__).resolve().parent/'dist';p=json.loads((D/'catalog.json').read_text());man=json.loads((D/'manifest.json').read_text());idx=json.loads((D/man.get('assets',{}).get('search-index.json',{}).get('filename','search-index.json')).read_text())
 rows=p['cases'];s={x['id']:x for x in p['sources']};assert len(rows)==len(idx['cases'])==man['counts']['actions'];assert len(rows)==len(set(x['id'] for x in rows))
-canon=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',(D/'index.html').read_text()).group(1))['url']
+canon=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',(D/'actions/index.html').read_text()).group(1))['url']
 prefix=urlsplit(canon).path.rstrip('/')
 def rel(x):return x[len(prefix):].lstrip('/') if prefix and x.startswith(prefix+'/') else x.lstrip('/')
 class Linker(HTMLParser):
@@ -56,7 +56,10 @@ if man.get('assets'):
    for k in ['discover','fit','calculate','finance','plan','scenario']:assert 'id="'+k+'"' in t,k
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
-   if f==D/'index.html':assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
+   if f==D/'index.html':
+    assert (('/'+man['assets'][n]['filename']+'"') in t)==(n=='intro.js'),(f,n)
+   if f==D/'actions/index.html':
+    assert (('/'+man['assets'][n]['filename']+'"') in t)==(n=='app.js'),(f,n)
  # Public data payload is not rewritten; fingerprint the search indexes too.
  redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '0;url='+prefix+'/' in redirect and '?v=' not in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))

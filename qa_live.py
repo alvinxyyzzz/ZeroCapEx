@@ -13,10 +13,10 @@ for attempt in range(19):
  try:
   marker=json.loads(read(root+'current-release.json?check='+str(int(time.time()//10))))
   assert marker['build']==build,'release marker'
-  for path in ('','workspace/','practices/'):
+  for path in ('','actions/','workspace/','practices/'):
    t=read(root+path)
    assert '<meta name="zc-build" content="'+build+'">' in t,'clean HTML: '+path
-  print('Verified canonical home, workspace and practices: '+root+' ('+build+')');break
+  print('Verified canonical home, action plans, workspace and practices: '+root+' ('+build+')');break
  except Exception as e:
   if attempt==18:raise
   print('Awaiting Pages propagation: '+str(e),flush=True);time.sleep(30)

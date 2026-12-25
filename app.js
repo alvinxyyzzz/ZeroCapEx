@@ -1,7 +1,7 @@
 'use strict';
 (()=> {
 const el=id=>document.getElementById(id), form=el('filters');if(!form)return;
-const base=new URL('.',document.querySelector('link[rel=canonical]').href).pathname;
+const base=document.querySelector('meta[name=zc-root]').content;
 const ids=['country','sector','system','cap','energy','pay','status','scope','amount','carbon','benefit','stage'];
 const opts={amount:[['any','Positive kWh or MWh per year'],['10k','At least 10,000 kWh/year'],['100k','At least 100,000 kWh/year']],carbon:[['known','Source reports a GHG quantity'],['unknown','Not reported']],benefit:[['known','Reported'],['unknown','Not reported']],cap:[['nocapital','No capital component (not all-in cost)'],['zero','Explicit zero implementation investment'],['low','Above zero to USD 5,000'],['mid','USD 5,000–50,000 (over 5,000)'],['high','Above USD 50,000'],['unknown','Not reported']],pay:[['under1','Under 1 year'],['1to3','1 to 3 years'],['over3','Over 3 years'],['unknown','Not reported']]};
 const alias=[[/空壓機|空壓|壓縮空氣|压缩空气|空压/g,'compressed air'],[/照明|燈具|灯具/g,'lighting'],[/蒸汽|蒸氣/g,'steam'],[/鍋爐|锅炉/g,'boiler'],[/紡織|纺织/g,'textile'],[/越南/g,'vietnam'],[/印度/g,'india'],[/美國|美国/g,'united states'],[/台灣|台湾/g,'taiwan'],[/水泵|幫浦/g,'pump'],[/洩漏|泄漏|漏氣|漏气/g,'leak'],[/馬達|马达/g,'motor'],[/節水|节水/g,'water']];

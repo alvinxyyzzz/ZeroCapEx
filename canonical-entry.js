@@ -11,6 +11,8 @@
   if(cleaned)history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);
   const worker='serviceWorker' in navigator && isSecureContext;
   if(worker)navigator.serviceWorker.register(new URL('latest-page.js',root),{scope:root.pathname,updateViaCache:'none'}).catch(()=>{});
+  // Direct tool and evidence entries count as an already-entered visit.
+  if(location.pathname!==root.pathname && location.pathname!==root.pathname+'index.html')try{sessionStorage.setItem('zerocapex-entry-seen','1');}catch{}
   let interacted=false;
   for(const event of ['input','change','pointerdown','keydown'])addEventListener(event,()=>{interacted=true},{once:true,capture:true});
   function update(target) {

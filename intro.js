@@ -1,38 +1,28 @@
 'use strict';
 (() => {
-  const panel = document.getElementById('figurePanel');
-  const button = document.getElementById('motionControl');
-  const entry = document.getElementById('entry');
-  if (!panel || !button || !entry) return;
-  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timer = null, playing = false;
-  const key = 'zerocapex-opening-3.1';
-  function markSeen() { try { sessionStorage.setItem(key, '1'); } catch (_) {} }
-  function hasSeen() { try { return sessionStorage.getItem(key) === '1'; } catch (_) { return false; } }
-  function finish() {
-    clearTimeout(timer); timer = null; playing = false;
-    panel.classList.remove('intro-playing'); button.textContent = 'Replay animation';
-    button.hidden = media.matches;
-    button.setAttribute('aria-label', 'Replay the illustrative opportunity flow');
+  const html=document.documentElement,skip=document.getElementById('opening-skip'),replay=document.getElementById('opening-replay');
+  if(!skip)return;
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  let timer;
+  function end(){
+     clearTimeout(timer);html.classList.remove('opening-active');skip.hidden=true;
+     if(replay)replay.hidden=media.matches;
   }
-  function play() {
-    if (media.matches) { finish(); return; }
-    markSeen();
+  function play(){
+    if(media.matches){end();return}
     clearTimeout(timer);
-    panel.classList.remove('intro-playing');
-    // Read dimensions once to restart CSS animation; no frame-by-frame layout.
-    void panel.offsetWidth;
-    panel.classList.add('intro-playing'); playing = true;
-    button.hidden = false;
-    button.textContent = 'Skip animation';
-    button.setAttribute('aria-label', 'Skip the illustrative opportunity flow');
-    timer = setTimeout(finish, 1840);
+    html.classList.add('opening-active');skip.hidden=false;
+    if(replay)replay.hidden=true;
+    timer=setTimeout(end,1370);
   }
-  button.addEventListener('click', () => playing ? finish() : play());
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && playing) finish(); });
-  media.addEventListener?.('change', finish);
-  // Deep links and refresh stay useful without forcing an entry sequence.
-  const filtered=[...new URLSearchParams(location.search).keys()].some(k=>['q','library','practice','country','sector','system','cap','energy','pay','status','scope','amount','carbon','benefit','stage','sort','page'].includes(k));
-  if (!media.matches && !filtered && !location.hash && !hasSeen()) play();
-  else finish();
+  skip.addEventListener('click',()=>{
+    end();document.getElementById('home')?.focus({preventScroll:true})
+  });
+  replay?.addEventListener('click',()=>{window.scrollTo({top:0,behavior:'instant'});play();skip.focus({preventScroll:true})});
+  // Any attempted interaction with the site skips the decorative introduction.
+  addEventListener('keydown',e=>{if(!html.classList.contains('opening-active'))return;if(e.key==='Escape'){e.preventDefault();end();}else if(e.target!==skip){end();}},true);
+  addEventListener('pointerdown',e=>{if(html.classList.contains('opening-active')&&!skip.contains(e.target))end();},true);
+  media.addEventListener?.('change',end);
+  addEventListener('pagehide',end);
+  if(html.classList.contains('opening-active')&&!media.matches)play();else end();
 })();

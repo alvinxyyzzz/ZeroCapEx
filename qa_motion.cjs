@@ -19,25 +19,38 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(host+base+'');
+   const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
+   await page.goto(host+base);
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v5.0.0');
+   assert.equal(await page.locator('#filters').count(),0);
+   assert.equal(await page.locator('.gateway').count(),3);
+   const before=await page.locator('#home-title').boundingBox();
+   if(reduce)assert(!await page.locator('#opening-skip').isVisible());
+   else if(await page.locator('#opening-skip').isVisible())await page.locator('#opening-skip').click();
+   await page.waitForFunction(()=>!document.documentElement.classList.contains('opening-active'));
+   const after=await page.locator('#home-title').boundingBox();
+   assert.deepEqual(before,after,'Intro shifts layout');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.deepEqual(homeIndexReads,[],'Homepage does not load data indexes');
+   if(!reduce){await page.getByRole('button',{name:'Replay intro'}).click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());}
+   const cta=page.getByRole('link',{name:'Explore action plans'});
+   await cta.click();
+   assert.equal(new URL(page.url()).pathname,base+'actions/');
    await page.waitForFunction(()=>document.querySelector('#count')?.textContent?.includes('3,008'));
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v4.1.2');
-   // Use keyboard activation without Playwright scrolling the CTA into view first.
-   const a=page.getByRole('link',{name:'Explore action plans'}), before=await page.evaluate(()=>scrollY);
-   await a.evaluate(n=>n.click()); const snapshot=()=>page.evaluate(()=>({y:scrollY,focus:document.activeElement.id,hash:location.hash}));
-   let early=await snapshot(); await page.waitForTimeout(130); let mid=await snapshot(); await page.waitForTimeout(160); let mid2=await snapshot();
-   await page.waitForFunction(()=>document.activeElement?.id==='main' && location.hash==='#main',{},{timeout:2200});
-   const end=await snapshot(), off=await page.locator('main').evaluate(n=>n.getBoundingClientRect().top);
-   if(reduce) assert(Math.abs(end.y-early.y)<=2&&early.focus==='main'); else assert(mid.y>before && mid2.y>=mid.y && mid.y<end.y,JSON.stringify({name,before,early,mid,mid2,end}));
-   assert(off>=7 && off<115,{name,off}); assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   console.log(name,'scroll',JSON.stringify([before,early.y,mid.y,mid2.y,end.y]),'target offset',off,'focus',end.focus);
-   await page.goBack();await page.waitForTimeout(240);assert(Math.abs(await page.evaluate(()=>scrollY)-before)<3,'anchor back position');
-   if(!reduce){
-    await a.evaluate(n=>n.click());await page.waitForTimeout(125);
-    await page.mouse.wheel(0,-30);await page.waitForTimeout(940);
-    assert.notEqual((await snapshot()).hash,'#main','manual gesture interrupted in-page motion');
-   }
-   await page.goto(host+base+''); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),null);
+   assert.equal(await page.locator('#opening-skip').count(),0);
+   await page.locator('#q').fill('compressed air');await page.locator('#filters button[type=submit]').click();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
+   await page.goBack();assert.equal(new URL(page.url()).pathname,base);
+   assert(!await page.locator('#opening-skip').isVisible());
+   await page.goForward();await page.waitForFunction(()=>document.querySelector('#q')?.value==='compressed air');
+   await page.goto(host+base+'?q=compressed+air&library=full#main');
+   await page.waitForURL(u=>u.pathname===base+'actions/');
+   assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
+   assert.equal(new URL(page.url()).searchParams.get('library'),'full');
+   assert.equal(new URL(page.url()).hash,'#main');
+   await page.waitForFunction(()=>document.querySelector('#scopeSummary')?.textContent?.includes('24,404'),{},{timeout:15000});
+   console.log(name,'home layout, motion, real route, Back/Forward, legacy link, full index PASS');
+   await page.goto(host+base);await page.getByRole('link',{name:'Explore guides'}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
    await page.locator('#practice-category').selectOption('air');
@@ -101,7 +114,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v4.1.2 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v5.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){
@@ -117,7 +130,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert((await p.locator('#zc-fit-form').innerText()).includes('outside the two initial fit-screening paths'));
    console.log('Workspace reflow '+w+'px and practice context: PASS');await p.close();
   }
-  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
+  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.gateway:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
   console.log('no-JS: 16 linked guides remain available');
   await p.goto(host+base+'workspace/');const forms=p.locator('main form');
   assert.equal(await forms.count(),5);
