@@ -6,7 +6,7 @@
   if (!panel || !button || !entry) return;
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let timer = null, playing = false;
-  const key = 'zerocapex-opening-3';
+  const key = 'zerocapex-opening-3.1';
   function markSeen() { try { sessionStorage.setItem(key, '1'); } catch (_) {} }
   function hasSeen() { try { return sessionStorage.getItem(key) === '1'; } catch (_) { return false; } }
   function finish() {
@@ -32,6 +32,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && playing) finish(); });
   media.addEventListener?.('change', finish);
   // Deep links and refresh stay useful without forcing an entry sequence.
-  if (!media.matches && !location.search && !location.hash && !hasSeen()) play();
+  const filtered=[...new URLSearchParams(location.search).keys()].some(k=>['q','library','practice','country','sector','system','cap','energy','pay','status','scope','amount','carbon','benefit','stage','sort','page'].includes(k));
+  if (!media.matches && !filtered && !location.hash && !hasSeen()) play();
   else finish();
 })();

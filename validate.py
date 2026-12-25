@@ -31,4 +31,19 @@ ca=next(r for r in rows if r['id']=='IN-COND-CA01')
 assert ca['investment']==813.01 and ca['annualBenefit']==1560.98 and abs(ca['paybackYears']-.5)<1e-7 and ca['energy'][0]['value']==17.28 and ca.get('ghg') is None
 assert 'air-leaks' in ca['practices'];assert man['sha256_catalog']==hashlib.sha256((D/'catalog.json').read_bytes()).hexdigest()
 plain=(D/'catalog.json').read_text();assert not any(x in plain for x in ('drive.google.com','docs.google.com','/workspace/','/home/agent/','PRIVATE KEY','@outlook.com','@hotmail.com','RESET Carbon'))
+if man.get('assets'):
+ for n,a in man['assets'].items():
+  f=D/a['filename'];assert f.exists() and hashlib.sha256(f.read_bytes()).hexdigest()==a['sha256'],n
+ # Every regenerated page uses the same content-hashed CSS and SVG icon.
+ # Only dynamically enhanced homepage/launch copy include the JS scripts.
+ for f in paths:
+  t=f.read_text()
+  for n in ['style.css','icon.svg']:
+   a=man['assets'][n];assert '/'+a['filename']+'"' in t,(f,n)
+   assert not re.search(r'(?:href|src)="[^"]*/'+re.escape(n)+r'"',t),(f,n)
+  for n in ['app.js','intro.js']:
+   assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
+   if f in (D/'index.html',D/'launch-v3-1/index.html'):assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
+ # Public data payload is not rewritten; fingerprint the search indexes too.
+ assert (D/'launch-v3-1/index.html').read_bytes()==(D/'index.html').read_bytes()
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))

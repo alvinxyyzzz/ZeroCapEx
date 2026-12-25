@@ -91,5 +91,40 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-v1.1.txt',f'Full ZeroCapEx v1.1 release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Original corpus edition counts exclude UK supplement. Current V1.1 counts include it.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'1.1','interfaceVersion':'3.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'1.1','interfaceVersion':'3.1','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
+
+
+# Immutable frontend assets prevent stale HTML/CSS/JS combinations at CDN edges.
+# Preserve unversioned aliases for any still-cached legacy HTML, but no current
+# page references them. Hash data first so the JS points at the exact indexes.
+assets={}
+def fingerprint(name):
+    p=D/name
+    h=hashlib.sha256(p.read_bytes()).hexdigest()
+    fn=p.stem+'.'+h[:12]+p.suffix
+    shutil.copyfile(p,D/fn)
+    assets[name]={'filename':fn,'sha256':h,'size':p.stat().st_size}
+    return fn
+for name in ('search-index.json','extra-search.json'):
+    fingerprint(name)
+ap=D/'app.js'
+script=ap.read_text()
+for name in ('search-index.json','extra-search.json'):
+    script=script.replace(name,assets[name]['filename'])
+ap.write_text(script)
+for n in ('style.css','app.js','intro.js','icon.svg'):
+    fingerprint(n)
+for file in D.rglob('*.html'):
+    content=file.read_text()
+    for n in ('style.css','app.js','intro.js','icon.svg'):
+        content=content.replace(pre+n,pre+assets[n]['filename'])
+    file.write_text(content)
+# A canonicalized cache-independent entry URL for older cached HTML.
+# The app obtains its actual base from the canonical root and keeps query state.
+put('launch-v3-1/index.html',(D/'index.html').read_text())
+M['interfaceVersion']='3.1'
+M['assets']=assets
+M['freshEntryUrl']=root+'/launch-v3-1/'
+put('manifest.json',js(M))
+print('Immutable frontend asset names:',', '.join(v['filename'] for v in assets.values()))
