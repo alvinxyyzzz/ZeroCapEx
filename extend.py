@@ -37,7 +37,7 @@ for r in extras:
  r['slug']=slug(r['id']);r['bucket']=bkt(r['id'])
 total=len(C)+len(extras);cc=Counter(r['country'] for r in C+extras); cnt=Counter(r['bucket'] for r in extras);states=Counter(r['status'] for r in C+extras)
 # Dictionary-encode repeat values; the extended option does not fetch full fact sheets into mobile memory.
-keys=['id','title','country','region','sector','system','scope','stage','status','year','investment','currency','paybackYears','annualBenefit','ghg','practices','energy','bucket'];dic_keys=set(['title','country','region','sector','system','scope','stage','status','currency','practices','bucket'])
+keys=['id','title','country','region','sector','system','scope','stage','status','year','investment','currency','paybackYears','annualBenefit','ghg','practices','energy','bucket'];dic_keys=('region','scope','sector','bucket','practices','system','status','currency','country','title','stage') # Stable public v3.1 dictionary order
 maps={k:{} for k in dic_keys};vocs={k:[] for k in dic_keys};rr=[]
 for r in extras:
  rec=[]
@@ -96,8 +96,8 @@ print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static block
 
 
 # Immutable frontend assets prevent stale HTML/CSS/JS combinations at CDN edges.
-# Preserve unversioned aliases for any still-cached legacy HTML, but no current
-# page references them. Hash data first so the JS points at the exact indexes.
+# Hash data first so the JS points at the exact indexes. Publish only immutable
+# current-release assets; remove the redundant staging filenames after linking.
 assets={}
 def fingerprint(name):
     p=D/name
@@ -120,11 +120,22 @@ for file in D.rglob('*.html'):
     for n in ('style.css','app.js','intro.js','icon.svg'):
         content=content.replace(pre+n,pre+assets[n]['filename'])
     file.write_text(content)
-# A canonicalized cache-independent entry URL for older cached HTML.
-# The app obtains its actual base from the canonical root and keeps query state.
-put('launch-v3-1/index.html',(D/'index.html').read_text())
+# Previously shared launch link forwards to the one current canonical product;
+# no duplicate application, old UI or second set of data.
+target=pre+'?v=3.1'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v3.1</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v3.1</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+put('launch-v3-1/index.html',redirect)
+removed=0
+for n,a in assets.items():
+    legacy=D/n
+    if legacy.is_file():
+        removed+=legacy.stat().st_size
+        legacy.unlink()
 M['interfaceVersion']='3.1'
+M['dataVersion']=M['version']
 M['assets']=assets
-M['freshEntryUrl']=root+'/launch-v3-1/'
+M['freshEntryUrl']=root+'/?v=3.1'
+M['entryRedirectUrl']=root+'/launch-v3-1/'
 put('manifest.json',js(M))
 print('Immutable frontend asset names:',', '.join(v['filename'] for v in assets.values()))
+print('Removed six redundant staging aliases:',removed,'bytes; launch path is a canonical forwarding page.')
