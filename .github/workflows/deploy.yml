@@ -10,6 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    outputs:
+      public_build: ${{ steps.release.outputs.public_build }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -17,9 +19,14 @@ jobs:
           persist-credentials: false
       - name: Restore pinned public data and build
         run: python3 rebuild.py
+      - name: Record content release
+        id: release
+        run: python3 -c 'import json;print("public_build="+json.load(open("dist/current-release.json"))["build"])' >> "$GITHUB_OUTPUT"
       - name: Verify JavaScript and evidence integrity
         run: |
           node --check app.js
+          node --check canonical-entry.js
+          node --check latest-page.js
           node --check intro.js
           node --check navigation.js
           node --check practice.js
@@ -36,6 +43,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/zc-browser" --ignore-scripts --no-audit --no-fund --no-package-lock playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_motion.cjs
+          NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_canonical.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -52,3 +60,16 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  live-check:
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify bare production URLs, not preview or version query
+        env:
+          ZC_BUILD: ${{ needs.build.outputs.public_build }}
+        run: python3 qa_live.py https://alvinxyyzzz.github.io/ZeroCapEx/
