@@ -48,14 +48,14 @@ if man.get('assets'):
   if f!=D/'launch-v3-1/index.html':
    for url in re.findall(r'<a\b[^>]*?\shref="([^"]*)"',t):
     if url.startswith(prefix+'/practices/'):
-     assert 'v=4.0.1' in url,(f,url)
+     assert 'v=4.1' in url,(f,url)
   if f==D/'workspace/index.html':
-   for n in ['decision-calc.js','decision-plan.js','decision-discover.js','decision-nav.js']:
+   for n in ['decision-calc.js','decision-plan.js','decision-discover.js','plan41.js','decision-nav.js']:
     assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
    for k in ['discover','fit','calculate','finance','plan','scenario']:assert 'id="'+k+'"' in t,k
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
    if f==D/'index.html':assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
  # Public data payload is not rewritten; fingerprint the search indexes too.
- redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=4.0.1' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
+ redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '?v=4.1' in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))

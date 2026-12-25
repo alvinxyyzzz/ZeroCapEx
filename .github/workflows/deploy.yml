@@ -27,6 +27,7 @@ jobs:
           node --check decision-calc.js
           node --check decision-plan.js
           node --check decision-nav.js
+          node --check plan41.js
           node qa_decision.cjs
           python3 validate.py
       - name: Exercise navigation on desktop, mobile and reduced motion

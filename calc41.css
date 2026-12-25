@@ -1,0 +1,40 @@
+/* v4.1 calculator: paired input and outcome surfaces, responsive without scroll traps. */
+.calc41 .calc41-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.9fr);gap:20px;align-items:start;margin-top:22px}
+.calc41 .calc41-input,.calc41 .calc41-output{min-width:0;border:1px solid #cddcd0;border-radius:15px;padding:clamp(12px,2.4vw,22px);background:#fff}
+.calc41 .calc41-output{background:#f0f5eb;border-color:#c6d8c5}
+.calc41 .calc41-subhead{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.calc41 .calc41-subhead span{display:grid;place-items:center;width:27px;height:27px;flex:none;background:#dfebd8;color:#2b5838;border-radius:7px;font-weight:760;font-size:.73rem}
+.calc41 .calc41-subhead h3{font-size:1rem;letter-spacing:-.02em;margin:0;color:#1c3e29}
+.calc41 .calc41-output p,.calc41 .calc41-leadin{font-size:.86rem;line-height:1.55;color:#455d4e;margin:0 0 14px}
+.calc41 .calc-form{margin:0;gap:14px}
+.calc41 .calc-form input,.calc41 .calc-form select{min-height:44px;width:100%;font-size:1rem}
+.calc41 .calc-form input[type=number]{font-variant-numeric:tabular-nums}
+.calc41 .calc-form label{font-size:.85rem;min-width:0;line-height:1.4}
+.calc41 .calc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.calc41 .calc-grid[hidden]{display:none}
+.calc41 #zc-energy-fields label:last-child{grid-column:1/-1}
+.calc41 .calc41-block{padding:14px;border-radius:10px;border:1px solid #dce6da;background:#fbfcf9;display:grid;gap:10px}
+.calc41 .calc41-block h4{font-size:.92rem;margin:0;color:#264f34}
+.calc41 .calc41-block p{margin:0;color:#496253;font-size:.81rem;line-height:1.55}
+.calc41 .calc41-guard{background:#edf3e5;border:1px solid #c4d8bd;border-radius:10px;padding:12px}
+.calc41 .calc-form .calc-check{color:#254d32;line-height:1.5;font-weight:600;font-size:.82rem}
+.calc41 .calc-check input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:3px 0 0}
+.calc41 .calc41-disclosure{border-top:1px solid #e0e8dc;padding-top:9px}
+.calc41 .calc41-disclosure summary{font-size:.81rem;font-weight:650;color:#285839;cursor:pointer;min-height:36px;padding:7px 0;text-decoration:underline;text-underline-offset:3px}
+.calc41 .calc41-disclosure[open] .calc-grid{margin-top:8px}
+.calc41 .calc-metrics{margin:12px 0 16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calc41 .calc-metrics .metric{padding:12px;background:white;border-color:#d3e1cf;border-radius:9px;min-width:0}
+.calc41 .calc-metrics .metric small{font-size:.77rem;color:#3f5949}
+.calc41 .calc-metrics .metric b{font-size:clamp(.94rem,1.4vw,1.24rem);line-height:1.35;font-variant-numeric:tabular-nums}
+.calc41 #zc-eng-result>.metric:nth-child(3),.calc41 #zc-fin-result>.metric:nth-child(4){grid-column:1/-1;background:#e5efd9;border:1px solid #b9cfaf}
+.calc41 #zc-eng-result>.metric:nth-child(3) b,.calc41 #zc-fin-result>.metric:nth-child(4) b{font-size:clamp(1.15rem,2.4vw,1.65rem)}
+.calc41 .calc41-output .calc41-caption{border-top:1px solid #cadac5;padding-top:14px;margin-top:16px}
+.calc41 .calc41-output>a{display:inline-flex;min-height:44px;align-items:center;justify-content:center;text-align:center;white-space:normal}
+.calc41 .calc-actions{gap:9px;align-items:center}
+.calc41 .calc-actions .btn,.calc41 .calc-form>button{min-height:44px;white-space:normal}
+.calc41 .calc41-message:not(:empty){color:#3c5331;background:#e2ebd8;border-radius:8px;padding:11px;margin:10px 0}
+.calc41 :focus-visible{outline:2px solid #387444;outline-offset:3px}
+@media(max-width:930px){.calc41 .calc41-layout{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:525px){.calc41 .calc-grid,.calc41 .calc-metrics{grid-template-columns:minmax(0,1fr)}.calc41 .calc41-block{padding:12px}.calc41 .calc-actions{align-items:stretch;flex-direction:column}.calc41 .calc-actions .btn{text-align:center;width:100%}.calc41 .calc41-output>a{width:100%}}
+@media(prefers-reduced-motion:reduce){.calc41 *{scroll-behavior:auto}}
+

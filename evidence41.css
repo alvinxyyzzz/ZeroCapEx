@@ -1,0 +1,77 @@
+/* Evidence-first hierarchy. IBM Carbon data-table guidance: clear toolbar,
+   scannable rows; GOV.UK summary-list semantics for original source values. */
+.explorer .filter-intro{margin:-4px 0 14px;font-size:.79rem;line-height:1.45;color:#53655a}
+.explorer .filter-note{border-left:2px solid #8aa58b;background:#f0f5ee;color:#425d49;padding:8px 10px;margin:10px 0;font-size:.73rem;line-height:1.48;border-radius:0 6px 6px 0}
+.explorer .evidence-filter{box-shadow:0 4px 15px #183b2010;border-color:#cbd7ca}
+.explorer .evidence-results-head{border-bottom:1px solid #d4ded2;padding:0 0 12px;margin-bottom:11px}
+.explorer .column-key{align-items:center;background:#e5eee2;border-color:#c6d5c5;color:#34513a;min-height:40px;font-size:.67rem;letter-spacing:.045em}
+.explorer .results{border-color:#c9d8c9;overflow:hidden}
+.explorer .results .card{padding:17px 15px;align-items:start;transition:background .16s ease,box-shadow .16s ease}
+.explorer .results .card:nth-child(even){background:#f8fbf7}
+.explorer .results .card:hover,.explorer .results .card:focus-within{background:#edf5ea;box-shadow:inset 3px 0 #6b9671}
+.explorer .results .card h3 a{color:#173c28;text-decoration:none;font-weight:720;line-height:1.38}
+.explorer .results .card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.explorer .record-main .evidence-text{line-height:1.43;color:#52665a;padding-top:6px;border-top:1px solid #dfE9df;font-size:.76rem}
+.explorer .r-cell b{line-height:1.37;font-weight:720;color:#183a25;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.explorer .r-cell b.not-reported{font-weight:520;color:#68796d;font-size:.86rem;letter-spacing:0}
+.explorer .r-cell small{color:#4b6251;font-size:.73rem;margin-top:8px}
+.explorer .detail-link{display:flex;align-items:center;width:fit-content;min-height:34px;margin-top:4px;padding:3px 6px;border-radius:6px;white-space:normal;overflow-wrap:anywhere;text-decoration:none}
+.explorer .detail-link:first-of-type{background:#e2efdd;border:1px solid #bcd1ba;color:#174c29;font-weight:730}
+.explorer .detail-link:hover{background:#d9ead6;text-decoration:underline}
+.explorer .scopeChoice{box-shadow:0 3px 12px #183b2010}
+.evidence-caution{padding:10px 13px;border-left:3px solid #bd9760;background:#faf6eb;border-radius:0 7px 7px 0;color:#65491d!important;font-size:.84rem}
+.case-main{max-width:1120px}
+.case-main .case-jumps{margin:14px 0 24px}
+.case-reported{margin:0 0 23px}
+.case-section-header{display:flex;align-items:end;justify-content:space-between;gap:10px;border-bottom:1px solid #cedbd0;padding-bottom:11px;margin:12px 0}
+.case-section-header h2{font-size:clamp(1.25rem,2.8vw,1.72rem);margin:6px 0 0;color:#193f29}
+.evidence-descriptor{background:#e9f2e6;color:#285236;border:1px solid #c5d8c5;padding:5px 9px;border-radius:6px;font-size:.76rem;font-weight:670;white-space:nowrap}
+.case-values{gap:10px;margin:17px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.case-values .metric{padding:18px 16px;background:white;border:1px solid #cedcce;border-radius:13px;box-shadow:0 2px 6px #17342305;min-width:0}
+.case-values dt{font-size:.78rem;font-weight:640;color:#4f6756}
+.case-values dd{margin:7px 0 0;overflow-wrap:anywhere}
+.case-values dd b{display:block;font-size:clamp(1.05rem,2.3vw,1.6rem);font-weight:730;line-height:1.26;color:#1c4129;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.case-values .metric:nth-child(n+4) dd b{font-size:clamp(1rem,1.8vw,1.25rem);letter-spacing:-.012em}
+.case-values .metric dd small{display:block;margin-top:7px;color:#53675a;font-size:.76rem;line-height:1.4}
+.case-evidence,.case-source,.case-related{border-radius:13px;border-color:#cdd9cc}
+.case-evidence h2,.case-source h2{font-size:1.35rem;margin:7px 0 12px}
+.case-evidence p,.case-source p{font-size:.94rem;line-height:1.7}
+.case-source .source-line{display:block;padding:12px;border-radius:8px;border:1px solid #d6e2d5;background:#f5f9f3;line-height:1.6}
+.case-related p a{font-weight:680}
+.case-next{margin-top:28px;padding-top:6px;border-top:1px solid #cedccf}
+.case-next .evidence-bridge{margin:8px 0 12px;background:#e1efdf;border-color:#b9d0b9}
+.practice-overview{display:flex;align-items:center;justify-content:space-between;gap:19px;margin:3px 0 18px;padding-bottom:18px;border-bottom:1px solid #cedbcd}
+.practice-overview h2{font-size:clamp(1.25rem,2.6vw,1.7rem);color:#193f29;margin:7px 0 5px}
+.practice-overview p{margin:4px 0 0;font-size:.9rem;color:#485d4e;max-width:68ch}
+.practice-overview .btn{flex-shrink:0;text-align:center;min-height:44px}
+.practice-main .practice-card{box-shadow:0 3px 9px #17342308}
+.practice-gates{padding:0;overflow:hidden}
+.practice-gate{display:grid;grid-template-columns:38px minmax(0,1fr);gap:15px;padding:20px 22px;border-bottom:1px solid #dce6dc;align-items:start}
+.practice-gate:last-child{border:0}
+.practice-gate .gate-number{display:grid;place-items:center;width:38px;height:38px;font-weight:730;color:#285537;background:#e3efde;border-radius:10px;font-size:.82rem}
+.practice-gate h2,.practice-gate h3{border:0;margin:0;padding:0;color:#254631;letter-spacing:-.02em;font-size:1.15rem}
+.practice-gate p{margin:8px 0 0;color:#42594a;line-height:1.65;font-size:.94rem}
+.practice-gate.practice-limits{background:#fbf6ec}
+.practice-gate.practice-limits .gate-number{background:#f2e3c5;color:#705020}
+.practice-gate.practice-limits h3{color:#664b24}
+.practice-gate.practice-limits p{color:#654f30}
+.practice-decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:24px 0;align-items:stretch}
+.practice-decision-grid .evidence-bridge,.practice-decision-grid .practice-action{margin:0;display:flex;align-items:flex-start;justify-content:space-between;flex-direction:column;gap:14px}
+.practice-decision-grid .btn{min-height:44px;white-space:normal}
+.practice-detail .practice-related-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.practice-related-grid .card{min-width:0;padding:15px;border-radius:12px;border-color:#cbd8cc}
+.practice-related-grid .card:hover{background:#f3f8f1;border-color:#9ebca2}
+.practice-related-grid .card a{color:#214b30;font-weight:680}
+.archive-main{max-width:1050px}
+.archive-main .archiveCase{border-color:#c8d9c9;border-radius:14px;padding:clamp(16px,3vw,25px)}
+.archive-main .archiveCase .spec{background:#f7faf5;border:1px solid #dae6d9;border-radius:10px;padding:15px;gap:9px 12px}
+.archive-main .archiveCase .spec dt{font-weight:650;color:#455e4b}
+.archive-main .archiveCase .spec dd{font-variant-numeric:tabular-nums;font-weight:630}
+.archive-next{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #d8e4d7;padding-top:12px;margin-top:14px}
+.archive-next .btn{min-height:44px}
+@media(max-width:920px){.practice-detail .practice-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.explorer .results .card{padding:15px 13px}.explorer .detail-link{min-height:44px}.case-values{grid-template-columns:repeat(2,minmax(0,1fr))}.case-values .metric{padding:15px 12px}.practice-overview{flex-direction:column;align-items:flex-start}.practice-decision-grid{grid-template-columns:1fr}.practice-detail .practice-related-grid{grid-template-columns:1fr}.practice-gate{grid-template-columns:33px minmax(0,1fr);padding:16px 14px;gap:10px}.practice-gate .gate-number{width:33px;height:33px}.practice-gate h2,.practice-gate h3{font-size:1.05rem}.archive-main .archiveCase .spec{gap:3px 10px}}
+@media(max-width:400px){.case-section-header{align-items:start;flex-direction:column;gap:6px}.case-values .metric{padding:13px 10px}.case-values dd b{font-size:1.04rem}.case-values .metric:nth-child(n+4) dd b{font-size:.98rem}}
+@media(prefers-reduced-motion:reduce){.explorer .results .card{transition:none!important}}
+
+.case-next{margin:14px 0 19px;padding:0;border:0}.case-next .evidence-bridge{padding:13px 16px;margin:0;border-radius:10px;gap:10px 16px}.case-next .evidence-bridge h2{font-size:1.08rem;margin:4px 0}.case-next .evidence-bridge p{font-size:.8rem;line-height:1.4;margin:3px 0 0}.case-next .evidence-bridge .btn{min-height:44px}
