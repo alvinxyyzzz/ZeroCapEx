@@ -48,7 +48,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
    assert.equal(new URL(page.url()).searchParams.get('library'),'full');
    assert.equal(new URL(page.url()).hash,'#main');
-   await page.waitForFunction(()=>document.querySelector('#scopeSummary')?.textContent?.includes('24,404'),{},{timeout:15000});
+   try{await page.waitForFunction(()=>document.querySelector('#scopeSummary')?.textContent?.includes('24,404'),{},{timeout:8000});}catch(e){console.log('Legacy diagnostic',JSON.stringify(await page.evaluate(()=>({url:location.href,summary:document.querySelector('#scopeSummary')?.textContent,notice:document.querySelector('#scopeNotice')?.textContent,count:document.querySelector('#count')?.textContent,resources:performance.getEntriesByType('resource').map(x=>({url:x.name,status:x.responseStatus}))}))),errors);throw e;}
    console.log(name,'home layout, motion, real route, Back/Forward, legacy link, full index PASS');
    await page.goto(host+base);await page.getByRole('link',{name:'Explore guides'}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
