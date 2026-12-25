@@ -22,7 +22,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v6.0.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v6.1.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    const before=await page.locator('#home-title').boundingBox();
@@ -129,7 +129,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v6.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v6.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

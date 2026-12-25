@@ -24,3 +24,27 @@ Snapshot: 25 December 2026. These records document factory actions, not recommen
 **1,127 action records**, **17 source-register entries**, **13 country labels**. Counts: Taiwan 1,086; Japan 11; China 10; Vietnam 4; Thailand 3; Indonesia 2; Bangladesh 2; Malaysia 2; Philippines 2; Portugal 2; Germany 1; South Korea 1; Ireland 1. Singapore has a link-only reference, not a counted case. In the Taiwan figure, 1,075 are approved plans and 11 are separate applied or engineering cases. “Country” identifies where the site is, not the nationality of the source. Stage, cost and quantified impact coverage vary substantially.
 
 SHA-256 of the standalone normalized regional snapshot (not the merged worldwide database): `5efaf50322ebc5aae38681d5a261a2822db99c9a16a8dd8ae6c27001bf1e9e4a`.
+
+
+## APAC expansion — release 6.1 / data 2.1
+
+The preceding 1,127-record snapshot is preserved as v6 history. The subsequent acquisition adds 256 records and 49 source registrations across 16 markets. Global catalog: 25,787 action or action-package records across 23 markets; U.S. remains the majority. Counts are selected records, not distinct facilities, unique engineering technologies or a complete market census.
+
+New records by market: Australia 12, Bangladesh 5, Cambodia 5, China 99, India 15, Indonesia 5, Japan 35, Malaysia 9, Mongolia 1, Myanmar 1, New Zealand 17, Pakistan 1, Philippines 16, South Korea 2, Thailand 6, Vietnam 27.
+
+Specific primary sources: government project disclosures and audit cases, academic articles, and attributed public programme research. Original grants are not all-in investments; outputs lacking a verified time period, unit, site boundary or individual component attribution remain blank. Sign for additional energy use stays negative in a savings field. Do not sum overlapping bundles or alternatives. Historical funding records do not confirm current implementation. Source-specific rights apply: an explicitly open document may be archived; publicly disclosed uncopyrightable project facts are paraphrased under retained source rights, not a blanket license to rehost original tables or reports. Restricted bulk datasets remain link-only.
+
+**Source release audit**: previous regional SHA-256 5efaf50322ebc5aae38681d5a261a2822db99c9a16a8dd8ae6c27001bf1e9e4a; current full regional SHA-256 82e2406d5fa8525d2120e46489a42231e12f2ff5b4b5aa0c91ab4be07877ec5d. All previous source records retain identifiers and facts; candidate IDs and normalized facility/title combinations screened for duplicate actions. Exact source URL, locator, attribution and release year remain visible.
+
+**New original public source downloads** (not all sources were downloadable or eligible for whole-file copies):
+- in-paper18_correct.pdf (IN-PAPER18) — 899661 bytes; SHA-256 b609a64419d751caa5ef1bd3b4be6d4cc0d623ee420be7099506c6f0b0ba1833.
+- bd-garment22_correct.pdf (BD-RMG22) — 2520470 bytes; SHA-256 f706970bee2f28b1448024c042b2704eeee5b9d5665718900a2c4175c2c1b023.
+- cn-dye26.pdf (CN-YF26) — 12761722 bytes; SHA-256 6a60037268e9aa7f3a21cd7de66b83dd8fe28b4fa261ea903391ebbfe8731b0d.
+- cn-petro19.pdf (CN-PETRO19) — 5235250 bytes; SHA-256 64599282f2909c9be14d492ebacd709d0632572acecb2a7970de771757feb9cc.
+- pk-auto20.pdf (PK-AUTO20) — 7375079 bytes; SHA-256 022b253b3eb6755fc0e71245df68f84c680e364f9d8a2d4b44e7b6fe4e8cbc83.
+- in-flex15.pdf (IN-FLEX15) — 275273 bytes; SHA-256 4dc77d17ca95ba87b3e8250198c57365920ef9c0883083e52a796196470e9dcc.
+- cn-refinery23.pdf (CN-SH-REF23) — 2731875 bytes; SHA-256 c6e01e75bf5c22f3a9ef60c58c9d968578e549065decd64265188c4e12793a64.
+- cn-steam24.pdf (CN-ZJK24) — 1663866 bytes; SHA-256 7415caae3024649ff4d6ee517f970b79b70a0e57563566c8b2fd61234e67592b.
+- NZ-eeca-annual-2016.pdf (NZ-EECA-AR16) — 7233869 bytes; SHA-256 63bca52c4c8a5fdf23e294761769894ee05eefa71bfabe2f626dfaa9162420a6.
+
+See the catalog `coverageReview` and `release61` metadata for held markets, discovery routes, per-stage counts and tranche checksums. All current case links retained; no changes made to private site workspace data.

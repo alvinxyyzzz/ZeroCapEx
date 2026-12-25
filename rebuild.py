@@ -1,4 +1,4 @@
-"""Deterministic rebuild from only the licensed public release -- no external data fetch."""
+"""Deterministic rebuild from only the source-attributed public release -- no external data fetch."""
 from pathlib import Path
 import gzip,hashlib,json,zipfile,sys,subprocess,shutil
 B=Path(__file__).resolve().parent
@@ -12,7 +12,7 @@ with zipfile.ZipFile(BytesIO(bb)) as z:
  for name in ['source-public.json','uk-extra.json','full-source.zip']:
   data=z.read(name);assert hashlib.sha256(data).hexdigest()==manifest['inputs'][name]['sha256'];(B/name).write_bytes(data)
 regional=gzip.decompress((B/'data/regional.json.gz').read_bytes())
-assert hashlib.sha256(regional).hexdigest()=='5efaf50322ebc5aae38681d5a261a2822db99c9a16a8dd8ae6c27001bf1e9e4a', 'Regional source checksum mismatch'
+assert hashlib.sha256(regional).hexdigest()=='82e2406d5fa8525d2120e46489a42231e12f2ff5b4b5aa0c91ab4be07877ec5d', 'Regional source checksum mismatch'
 (B/'data/regional.json').write_bytes(regional)
 # Always build forward from a clean generated publish directory. Inputs and
 # editable source are outside dist/ and are never removed by this cleanup.

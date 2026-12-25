@@ -4,7 +4,7 @@ from html import escape
 from urllib.parse import urlencode,urlsplit
 from collections import Counter
 import json,re
-APAC={'Taiwan','Japan','China','India','Singapore','Indonesia','Thailand','Malaysia','Vietnam','Viet Nam','Philippines','South Korea','Republic of Korea','Cambodia','Bangladesh','Sri Lanka','Australia','New Zealand'}
+APAC={'Taiwan','Japan','China','India','Singapore','Indonesia','Thailand','Malaysia','Vietnam','Viet Nam','Philippines','South Korea','Republic of Korea','Cambodia','Bangladesh','Sri Lanka','Pakistan','Nepal','Bhutan','Maldives','Afghanistan','Hong Kong','Macao','Macau','Mongolia','Brunei','Myanmar','Laos','Lao PDR','Timor-Leste','Papua New Guinea','Fiji','Solomon Islands','Vanuatu','Samoa','Tonga','Australia','New Zealand'}
 def enhance(dist,root,pre,cc):
     D=Path(dist);cat=json.loads((D/'catalog.json').read_text());sids={s['id'] for s in cat['sources']}
     supplement=Path(__file__).parent/'data/regional.json'
@@ -15,9 +15,9 @@ def enhance(dist,root,pre,cc):
         t=p.read_text();assert old in t,str(p)+old;p.write_text(t.replace(old,new,1))
     p=D/'actions/index.html';t=p.read_text();start=t.index('<div class="explore-heading">');end=t.index('<div class="dashboard">',start)
     ap=sum(n for c,n in cc.items() if c in APAC)
-    links=[('Asia Pacific',ap,'geography','Asia Pacific')]+[(c,cc[c],'country',c) for c in ['Taiwan','Japan','China','Singapore','Vietnam','Thailand','Indonesia','Malaysia','Philippines','South Korea','Bangladesh','India'] if c in cc]
+    links=[('Asia Pacific',ap,'geography','Asia Pacific')]+[(c,cc[c],'country',c) for c in ['Taiwan','Japan','China','Singapore','Vietnam','Thailand','Indonesia','Malaysia','Philippines','South Korea','Hong Kong','Bangladesh','India','Pakistan','Cambodia','Sri Lanka','Australia','New Zealand'] if c in cc]
     rendered=''.join('<a href="?'+escape(urlencode({k:v}),quote=True)+'">'+escape(label)+' <b>'+f'{n:,}'+'</b></a>' for label,n,k,v in links)
-    panel='<div class="coverage-desk"><div><h2>Start near your factory</h2><p>Counts are measures, not plants. A published plan is not a measured result. <a href="'+pre+'sources/#regional-coverage">Coverage by market ↗</a></p></div><div class="region-jumps">'+rendered+'</div></div>'
+    panel='<div class="coverage-desk"><div><h2>Start near your factory</h2><p>Counts are records, not distinct plants. A published plan is not a measured result. <a href="'+pre+'sources/#regional-coverage">Coverage by market ↗</a></p></div><div class="region-jumps">'+rendered+'</div></div>'
     title='<div class="explore-heading"><div><p class="kicker">Action library · Published evidence</p><h1 id="explorer-title">Facility cases</h1></div><p>See what a real plant planned, assessed or reported. Switch to field guides for how to screen a measure at your own site.</p></div>'
     t=t[:start]+title+rail('cases')+panel+t[end:]
     # Browser search covers plant identifiers and original titles; no private contact fields.
@@ -34,13 +34,15 @@ def enhance(dist,root,pre,cc):
     t=p.read_text().replace('Evidence-led best practices.','Field guides.').replace('Measure library  /  16 screening briefs','Action library / 16 field guides')
     p.write_text(t)
     cnt=Counter(r['country'] for r in reg.get('cases',[]));m=Counter(r['stage'] for r in reg.get('cases',[]))
-    p=D/'sources/index.html';t=p.read_text();section='<section class="panel" id="regional-coverage"><p class="kicker">Regional acquisition · first release</p><h2>What came from each market?</h2><p>Original regional plans and studies are sources of ideas, not a representative sample. The US archive remains the majority. Costs are deliberately blank when not reported for an individual action.</p><ul>'+''.join('<li>'+escape(k)+': '+f'{v:,}'+' new measure records</li>' for k,v in sorted(cnt.items()))+'</ul><p>'+escape(' · '.join(k+': '+str(v) for k,v in sorted(m.items())))+'</p>'
+    p=D/'sources/index.html';t=p.read_text();section='<section class="panel" id="regional-coverage"><p class="kicker">Regional acquisition · APAC expansion</p><h2>What came from each market?</h2><p>Original regional plans and studies are sources of ideas, not a representative sample. The US archive remains the majority. Costs are deliberately blank when not reported for an individual action.</p><ul>'+''.join('<li>'+escape(k)+': '+f'{v:,}'+' regional records</li>' for k,v in sorted(cnt.items()))+'</ul><p>'+escape(' · '.join(k+': '+str(v) for k,v in sorted(m.items())))+'</p>'
     if reg.get('coverageReview'):
         section+='<details><summary>Collection notes and remaining gaps</summary><ul>'
         for z in reg['coverageReview']:
             u=z.get('url') or '';ref='<a href="'+escape(u,quote=True)+'" rel="noopener noreferrer">Source ↗</a>' if urlsplit(u).scheme=='https' else ''
             section+='<li><b>'+escape(z.get('country',''))+'</b> · '+escape(z.get('status',''))+'. '+escape(z.get('note',''))+' '+ref+'</li>'
         section+='</ul></details>'
+    if reg.get('release61'):
+        audit=reg['release61'];section+='<h3>Latest acquisition</h3><p>'+f"{audit['addedCases']:,} new action or package records; {audit['addedSources']:,} added source registrations. "+escape(' · '.join(k+': '+str(v) for k,v in sorted(audit['addedCountries'].items())))+'. Counts are net new records, not necessarily distinct plants. See the release ZIP for acquisition manifest, method and original citations.</p>'
     section+='</section>';t=t.replace('<h2>Source register (featured edition)</h2>',section+'<h2>Source register (featured edition)</h2>');p.write_text(t)
     for p in D.rglob('*.html'):
         t=p.read_text()

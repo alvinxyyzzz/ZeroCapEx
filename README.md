@@ -6,9 +6,9 @@ What can a factory supplier do with limited investment, and when will it matter?
 
 ## Find and interpret evidence
 
-Version 6 brings facility cases and editorial field guides under one Action Library. Find a published plan or assessment by market, sector, system, evidence stage, or presence of cost or impact data. Distinguish operational reviews from equipment changes using explicitly title-based screening tags; an unclassified measure is not ranked below others. The budget ceiling compares figures in the same reported currency only. Source links, publication locators, limitations and unknown values stay visible.
+Version 6.1 builds on the v6 layout, which brings facility cases and editorial field guides under one Action Library. Find a published plan or assessment by market, sector, system, evidence stage, or presence of cost or impact data. Distinguish operational reviews from equipment changes using explicitly title-based screening tags; an unclassified measure is not ranked below others. The budget ceiling compares figures in the same reported currency only. Source links, publication locators, limitations and unknown values stay visible.
 
-The expanded release contains 25,531 records (not unique factories), including 1,127 additions across 13 markets from 17 separately attributed sources. US assessments remain the majority. Taiwan contributes 1,075 actions grouped from 2,102 plan-year entries at 179 individually identified sites; these are approved plans, not verified outcomes, and their project costs and effects are unknown. Another 11 Taiwanese records have a separate evidence basis. See [regional acquisition, source terms and reconciliation](REGIONAL_PROVENANCE.md). The downloadable release contains original notices, the regional snapshot and provenance; no blanket license is implied.
+The current expanded release contains 25,787 selected records across 23 markets (not unique factories). Version 6.1 adds 256 records across 16 markets; see [regional acquisition, source terms and reconciliation](REGIONAL_PROVENANCE.md). U.S. assessments remain the majority. Taiwan's 1,075 measures are approved plans, not verified results; omitted action-level costs and reductions remain unknown. Source-specific attribution and terms are retained.
 
 ## Compare, model, decide
 
