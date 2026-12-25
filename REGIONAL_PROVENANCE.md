@@ -48,3 +48,48 @@ Specific primary sources: government project disclosures and audit cases, academ
 - NZ-eeca-annual-2016.pdf (NZ-EECA-AR16) — 7233869 bytes; SHA-256 63bca52c4c8a5fdf23e294761769894ee05eefa71bfabe2f626dfaa9162420a6.
 
 See the catalog `coverageReview` and `release61` metadata for held markets, discovery routes, per-stage counts and tranche checksums. All current case links retained; no changes made to private site workspace data.
+
+## China provincial review — v6.2 / data 2.2
+
+The previous 109 China records are preserved. This targeted pass searched all 31 mainland provincial-level jurisdictions, added 339 selected site action/package records and 97 source registrations. China now has 448 records, global catalog 26,126. This is **not** an exhaustive census. Every jurisdiction has a review log: query/source, disposition, admitted IDs or explicit reason for no inclusion.
+
+Province-classified records use physical-site evidence only. Previous records without a sufficiently specific published location remain 'Not established'. Additional previous source locations are stored in a separate cited metadata mapping, not as duplicate action rows.
+
+| Province | New records | All source-located records |
+|---|---:|---:|
+| Anhui | 14 | 14 |
+| Beijing | 11 | 12 |
+| Chongqing | 5 | 5 |
+| Fujian | 55 | 55 |
+| Gansu | 5 | 5 |
+| Guangdong | 33 | 34 |
+| Guangxi | 4 | 4 |
+| Guizhou | 4 | 4 |
+| Hainan | 7 | 7 |
+| Hebei | 8 | 9 |
+| Heilongjiang | 6 | 6 |
+| Henan | 8 | 9 |
+| Hubei | 8 | 10 |
+| Hunan | 25 | 25 |
+| Inner Mongolia | 3 | 3 |
+| Jiangsu | 27 | 28 |
+| Jiangxi | 7 | 7 |
+| Jilin | 4 | 4 |
+| Liaoning | 18 | 22 |
+| Ningxia | 4 | 4 |
+| Qinghai | 5 | 5 |
+| Shaanxi | 1 | 1 |
+| Shandong | 18 | 25 |
+| Shanghai | 11 | 11 |
+| Shanxi | 4 | 4 |
+| Sichuan | 3 | 3 |
+| Tianjin | 5 | 5 |
+| Tibet | 7 | 7 |
+| Xinjiang | 3 | 3 |
+| Yunnan | 4 | 4 |
+| Zhejiang | 16 | 21 |
+| Not established | 6 | 92 |
+
+Original guidance, tender or funding plans, assessments and reported implemented results are kept distinct. Published national/provincial databases and case guides are selectively cited: where full-document reuse was not authorized, only short original action descriptions and public factual fields are recorded. No private client资料, employee contact details, proprietary templates or raw reports containing personal data. A zero stated project investment does not imply zero labor or lifecycle expense; no blank was set to zero. CNY costs are nominal at source date. Negative extra electricity is not changed to a saving. Inconsistent or package-level amounts are held or marked with source context.
+
+Prior regional SHA-256 82e2406d5fa8525d2120e46489a42231e12f2ff5b4b5aa0c91ab4be07877ec5d; current regional SHA-256 ac3e6cd7ab513245b2848fc44461c21012680d1157f7a97820e89d7ad9f4d7d8. Original records verified unchanged, source-specific facts/currencies and identifiers preserved. Province query and source ledger appear in `provinceReview`; earlier location citations in `legacyProvinceEvidence`; acquisition metrics in `release62`.

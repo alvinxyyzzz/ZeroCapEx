@@ -9,6 +9,7 @@ GROUPS = {
     'heat': ('Heat & steam', 'Generation · distribution · recovery', ('boiler-operations', 'steam-loss', 'insulation', 'heat-recovery')),
     'electric': ('Electrical & drives', 'Motors · lighting · demand', ('motors-drives', 'lighting', 'electric-operations')),
     'cooling': ('Cooling & ventilation', 'Chillers · HVAC · airflow', ('cooling', 'building-hvac', 'pumps-fans')),
+    'water': ('Water & resources', 'Process water · utility resources', ('water',)),
     'operations': ('Operating practices', 'Maintenance · controls · measurement', ('planned-maintenance', 'schedule-controls', 'metering')),
 }
 
@@ -26,10 +27,11 @@ def enhance(dist, pre):
         slug = re.search(r'href="[^"]*/practices/([^/]+)/"', card).group(1)
         cards[slug] = card
     expected = {slug for _, _, slugs in GROUPS.values() for slug in slugs}
-    assert set(cards) == expected, 'Practice categories must cover every current guide'
+    assert set(cards) <= expected, 'Practice categories must cover every current guide'
     assert len(cards) == len(re.findall(r'<article class="card">', existing))
+    active_groups={g:(label,desc,tuple(slug for slug in slugs if slug in cards)) for g,(label,desc,slugs) in GROUPS.items() if any(slug in cards for slug in slugs)}
     groups = []
-    for group, (label, desc, slugs) in GROUPS.items():
+    for group, (label, desc, slugs) in active_groups.items():
         panel = []
         for slug in slugs:
             card = cards[slug].replace('<article class="card">', '<article class="card practice-card" id="practice-'+slug+'" tabindex="-1" data-practice="'+slug+'" data-group="'+group+'">')
@@ -38,12 +40,12 @@ def enhance(dist, pre):
             card = card.replace('</span></div></article>', '</span><span aria-hidden="true" class="practice-arrow">Read brief ↗</span></div></article>')
             panel.append(card)
         groups.append('<section class="practice-group" id="group-'+group+'" data-group="'+group+'" aria-labelledby="heading-'+group+'"><div class="practice-group-header"><div><h2 id="heading-'+group+'">'+escape(label)+'</h2><p>'+escape(desc)+'</p></div><span class="practice-group-count">'+str(len(slugs))+' briefs</span></div><div class="cards practice-grid">'+''.join(panel)+'</div></section>')
-    static='<nav class="practice-jumps" aria-label="Browse practice categories">'+''.join('<a href="#group-'+group+'">'+escape(label)+' <span>'+str(len(slugs))+'</span></a>' for group,(label,_,slugs) in GROUPS.items())+'</nav>'
-    controls = '<form class="practice-discover" id="practice-discover" hidden aria-label="Find a practice"><label for="practice-query">Find a best practice</label><input id="practice-query" type="search" name="q" placeholder="Try air leaks, steam, motor…" autocomplete="off"><label for="practice-category">System or approach</label><select id="practice-category" name="category"><option value="">All systems</option>'+''.join('<option value="'+group+'">'+escape(label)+'</option>' for group,(label,_,_) in GROUPS.items())+'</select><button class="btn light" id="practice-clear" type="button">Clear filters</button><p class="practice-discover-status" id="practice-status" role="status" aria-live="polite"></p></form><p class="practice-empty" id="practice-empty" hidden>No briefs match your search. Try another keyword or reset filters.</p>'
+    static='<nav class="practice-jumps" aria-label="Browse practice categories">'+''.join('<a href="#group-'+group+'">'+escape(label)+' <span>'+str(len(slugs))+'</span></a>' for group,(label,_,slugs) in active_groups.items())+'</nav>'
+    controls = '<form class="practice-discover" id="practice-discover" hidden aria-label="Find a practice"><label for="practice-query">Find a best practice</label><input id="practice-query" type="search" name="q" placeholder="Try air leaks, steam, motor…" autocomplete="off"><label for="practice-category">System or approach</label><select id="practice-category" name="category"><option value="">All systems</option>'+''.join('<option value="'+group+'">'+escape(label)+'</option>' for group,(label,_,_) in active_groups.items())+'</select><button class="btn light" id="practice-clear" type="button">Clear filters</button><p class="practice-discover-status" id="practice-status" role="status" aria-live="polite"></p></form><p class="practice-empty" id="practice-empty" hidden>No briefs match your search. Try another keyword or reset filters.</p>'
     html = html[:html.index(start)] + controls+static+'<div class="practice-groups">'+''.join(groups)+'</div>'+html[end+6:]
     html=html.replace('<main class="shell main" id="main">','<main class="shell main practice-main" id="main">',1)
     idx.write_text(html)
-    for group,(label,_,slugs) in GROUPS.items():
+    for group,(label,_,slugs) in active_groups.items():
         for slug in slugs:
             page=root/slug/'index.html'
             text=page.read_text()

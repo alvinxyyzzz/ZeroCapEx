@@ -22,7 +22,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v6.1.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v6.2.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    const before=await page.locator('#home-title').boundingBox();
@@ -51,6 +51,34 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(new URL(page.url()).hash,'#main');
    try{await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions),{timeout:8000});}catch(e){console.log('Legacy diagnostic',JSON.stringify(await page.evaluate(()=>({url:location.href,summary:document.querySelector('#scopeSummary')?.textContent,notice:document.querySelector('#scopeNotice')?.textContent,count:document.querySelector('#count')?.textContent,resources:performance.getEntriesByType('resource').map(x=>({url:x.name,status:x.responseStatus}))}))),errors);throw e;}
    console.log(name,'home layout, motion, real route, Back/Forward, legacy link, full index PASS');
+   const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),catalog=JSON.parse(fs.readFileSync(path.join(dir,manifest.assets['search-index.json'].filename))),cn=catalog.cases.filter(r=>r.country==='China'),hunan=cn.filter(r=>r.province==='Hunan');
+   assert(cn.length>109&&hunan.length>0,'Expanded China and Hunan evidence exists');
+   await page.goto(host+base+'actions/?country=China&province=Hunan');
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
+   assert.equal(await page.locator('#province').inputValue(),'Hunan');
+   assert.equal(await page.locator('#country').inputValue(),'China');
+   assert.equal(await page.locator('#cards article.card .result-meta').first().innerText().then(t=>t.includes('Hunan')),true);
+   await page.locator('#country').selectOption('India');
+   assert.equal(await page.locator('#province').inputValue(),'');
+   assert(await page.locator('#province').isDisabled());
+   await page.locator('#clear').click();
+   assert(!(await page.locator('#province').isDisabled()));
+   await page.locator('#province').selectOption('Hunan');
+   assert.equal(await page.locator('#country').inputValue(),'China');
+   assert.equal(new URL(page.url()).searchParams.get('province'),'Hunan');
+   await page.goto(host+base+'?province=Hunan');
+   await page.waitForURL(u=>u.pathname===base+'actions/');
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
+   await page.goto(host+base+'sources/#china-provinces');
+   assert.equal(await page.locator('#china-provinces>details').count(),31);
+   const detail=page.locator('#china-provinces>details').filter({has:page.locator('summary b',{hasText:/^Hunan$/})});
+   await detail.locator('summary').click();
+   await detail.getByRole('link',{name:'Browse site evidence'}).click();
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
+   const reported=hunan.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i<=500000;});
+   if(reported.length){await page.locator('.budget6 summary').click();await page.locator('#budget-currency').selectOption('CNY');await page.locator('#budget-limit').fill('500000');await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(reported.length));}
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
+   console.log(name,'China province filter, count, legacy URL, audit links & native budget PASS');
    if(name==='desktop'){
     await page.goto(host+base+'actions/?country=India');
     await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();
@@ -67,7 +95,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
 
    await page.goto(host+base+'actions/');await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#geography').selectOption('Asia Pacific');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
-   assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
+   assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<stats.practiceBriefs);
    await page.locator('#practice-category').selectOption('air');
    let chosen=page.locator('.practice-card:visible').first();const chosenId=await chosen.getAttribute('id');
    await chosen.getByRole('link').click(); await page.locator('#practice-back').waitFor();
@@ -76,7 +104,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),null);
    assert.equal(await page.evaluate(()=>document.activeElement.id),chosenId);
    await q.fill('no such practice zzz');assert(await page.locator('#practice-empty').isVisible());await page.locator('#practice-clear').click();
-   assert.equal(await page.locator('.practice-card:visible').count(),16);
+   assert.equal(await page.locator('.practice-card:visible').count(),stats.practiceBriefs);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); assert.deepEqual(errors,[]);
    console.log(name,'practice gallery, filters, return-to-card focus, clear, width, errors: pass');
    await page.goto(host+base+'cases/in-cond-ca01/');
@@ -129,7 +157,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v6.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v6.2.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){
@@ -145,8 +173,8 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert((await p.locator('#zc-fit-form').innerText()).includes('outside the two initial fit-screening paths'));
    console.log('Workspace reflow '+w+'px and practice context: PASS');await p.close();
   }
-  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.decision-thread li:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
-  console.log('no-JS: 16 linked guides remain available');
+  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.decision-thread li:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),stats.practiceBriefs); assert(!await p.locator('#practice-discover').isVisible());
+  console.log('no-JS: all linked guides remain available');
   await p.goto(host+base+'workspace/');const forms=p.locator('main form');
   assert((await forms.count())>=5);
   for(const f of await forms.all()){assert.equal(await f.getAttribute('method'),'dialog');assert(await f.locator('fieldset[data-zc-gate]').evaluate(n=>n.disabled===true&&n.matches(':disabled')));assert(await f.locator('input,select,textarea,button').evaluateAll(nodes=>nodes.every(n=>n.matches(':disabled'))));}

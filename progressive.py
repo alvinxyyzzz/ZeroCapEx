@@ -79,7 +79,7 @@ def split(dist,root,pre):
     <li><span>03 · Investment</span><strong>Choose what goes first.</strong><p>Use your own assumptions to compare cost, schedule actions and test progress toward a target.</p></li>
   </ol>
  </section>
- <section class="shell home-trust" aria-label="Research coverage and access"><p><b>{count:,}</b> action records <span>·</span> <b>{country_count}</b> source markets <span>·</span> <b>16</b> field guides. Most records are US audits.</p><p>Free to explore · <a href="{ep}sources/">Coverage &amp; sources ↗</a></p></section>
+ <section class="shell home-trust" aria-label="Research coverage and access"><p><b>{count:,}</b> action records <span>·</span> <b>{country_count}</b> source markets <span>·</span> <b>{manifest['counts']['practiceBriefs']}</b> field guides. Most records are US audits.</p><p>Free to explore · <a href="{ep}sources/">Coverage &amp; sources ↗</a></p></section>
 </main>
 <div id="opening" class="opening-scene" aria-hidden="true">
   <div class="opening-core">

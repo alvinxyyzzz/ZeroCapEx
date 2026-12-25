@@ -70,7 +70,7 @@ def enhance(dist,pre):
 
     listing=dist/'practices/index.html'
     text=listing.read_text()
-    text=text.replace('<main class="shell main practice-main" id="main">','<main class="shell main practice-main practice-index" id="main"><div class="practice-overview"><div><span class="kicker">Screening library</span><h2>Explore 16 practice briefs across five systems</h2><p>Start with the system you know, read the evidence needed, and compare the original assessment cases.</p></div><a class="btn light" href="'+pre+'workspace/#fit">Screen facility applicability →</a></div>',1)
+    text=text.replace('<main class="shell main practice-main" id="main">','<main class="shell main practice-main practice-index" id="main"><div class="practice-overview"><div><span class="kicker">Screening library</span><h2>Explore the field guides by system</h2><p>Start with the system you know, read the evidence needed, and compare the original assessment cases.</p></div><a class="btn light" href="'+pre+'workspace/#fit">Screen facility applicability →</a></div>',1)
     listing.write_text(text)
 
     # Full archive records have stable hash anchors; add navigation to the
