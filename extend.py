@@ -53,7 +53,7 @@ for r in extras:
 put('extra-search.json',js({'columns':keys,'dictionary':vocs,'rows':rr}))
 def shell(t,desc,route,main):
  tmp=F[:F.index('<section class="hero')].replace('<title>Industrial Energy Case Explorer | ZeroCapEx</title>','<title>'+esc(t)+' | ZeroCapEx</title>').replace('href="'+esc(root)+'/"><meta property="og:title"','href="'+esc(root)+'/'+route+'"><meta property="og:title"')
- tmp=tmp.replace('<a aria-current="page" href="#main">Action plans</a>','<a href="'+pre+'?v=4.1#main">Action plans</a>')
+ tmp=tmp.replace('<a aria-current="page" href="#main">Action plans</a>','<a href="'+pre+'?v=4.1.1#main">Action plans</a>')
  tmp=re.sub(r'<script type="application/ld\+json">.*?</script>','',tmp)
  tmp=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="'+esc(desc)+'">',tmp)
  tmp=re.sub(r'<meta property="og:title" content="[^"]*">','<meta property="og:title" content="'+esc(t)+'">',tmp)
@@ -92,7 +92,7 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-v1.1.txt',f'Full ZeroCapEx v1.1 release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Original corpus edition counts exclude UK supplement. Current V1.1 counts include it.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'1.1','interfaceVersion':'4.1','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'1.1','interfaceVersion':'4.1.1','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -138,7 +138,7 @@ internal_anchor=re.compile(r'(<a\b[^>]*?\shref=")('+re.escape(pre)+r'[^"]*)"')
 def version_link(m):
     u=urlsplit(html.unescape(m[2]))
     if not u.path.endswith('/'):return m[0]
-    query=dict(parse_qsl(u.query,keep_blank_values=True));query['v']='4.1'
+    query=dict(parse_qsl(u.query,keep_blank_values=True));query['v']='4.1.1'
     return m[1]+esc(urlunsplit(('', '',u.path,urlencode(query),u.fragment)))+'"'
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -151,8 +151,8 @@ for file in D.rglob('*.html'):
     file.write_text(content)
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
-target=pre+'?v=4.1'
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v4.1</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v4.1</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+target=pre+'?v=4.1.1'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v4.1.1</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v4.1.1</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -160,11 +160,11 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='4.1'
-M['phase2']={'status':'public free beta','modules':['Similar Case Finder','Action Finder','Engineering Calculators','CAPEX & Payback Calculator','Action Plan Builder','MACC / Scenario Analysis'],'url':root+'/workspace/?v=4.1','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
+M['interfaceVersion']='4.1.1'
+M['phase2']={'status':'public free beta','modules':['Similar Case Finder','Action Finder','Engineering Calculators','CAPEX & Payback Calculator','Action Plan Builder','MACC / Scenario Analysis'],'url':root+'/workspace/?v=4.1.1','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['dataVersion']=M['version']
 M['assets']=assets
-M['freshEntryUrl']=root+'/?v=4.1'
+M['freshEntryUrl']=root+'/?v=4.1.1'
 M['entryRedirectUrl']=root+'/launch-v3-1/'
 put('manifest.json',js(M))
 print('Immutable frontend asset names:',', '.join(v['filename'] for v in assets.values()))
