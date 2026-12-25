@@ -28,7 +28,7 @@ def split(dist,root,pre):
     action_dir=D/'actions';action_dir.mkdir(exist_ok=True)
     (action_dir/'index.html').write_text(explorer+content+foot+'<script src="'+pre+'app.js" defer></script></body></html>')
     # Root never loads records, search bundles, filters or decision forms.
-    home=title(head,'A better starting point for industrial energy savings','Discover industrial energy savings through published cases, practical guides and decision tools.','')
+    home=title(head,'Factory decarbonization, before new capital','Find factory-level decarbonization actions, compare costs, and build an evidence-backed roadmap for an industrial supplier.','')
     home=re.sub(r'<script type="application/ld\+json">.*?</script>','',home)
     home=re.sub(r'<script>if\(\[\.\.\.new URLSearchParams.*?</script>','',home)
     home=home.replace('aria-current="page" href="#main">Action plans','href="'+pre+'actions/">Action plans').replace('class="skip" href="#main"','class="skip" href="#home"')
@@ -38,71 +38,48 @@ def split(dist,root,pre):
     bootstrap=(Path(__file__).parent/'home-entry.js').read_text()
     home=home.replace('</head>','<script>'+bootstrap+'</script></head>')
     ep=html.escape(pre,quote=True)
-    nav_art='''
-<svg viewBox="0 0 580 340" class="signal-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs>
-    <pattern id="signalGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#a0c3a7" stroke-opacity=".10"/></pattern>
-    <radialGradient id="signalGlow"><stop stop-color="#d7f56e" stop-opacity=".26"/><stop offset="1" stop-color="#d7f56e" stop-opacity="0"/></radialGradient>
-    <linearGradient id="signalPath"><stop stop-color="#789a7c"/><stop offset=".6" stop-color="#d7f56e"/><stop offset="1" stop-color="#b6d9c0"/></linearGradient>
-  </defs>
-  <rect x="1" y="1" width="578" height="338" rx="26" fill="#0c221a" stroke="#64816a" stroke-opacity=".5"/>
-  <rect x="14" y="14" width="552" height="312" rx="18" fill="url(#signalGrid)"/>
-  <circle cx="295" cy="162" r="153" fill="url(#signalGlow)"/>
-  <g fill="none" stroke="#86ac90" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M45 240h138M52 230V121l43-26v21l43-27v27l42-27v141Z M55 162h125M70 136h23v15H70z M106 135h22v16h-22z M140 135h22v16h-22z M72 177h24v14H72z M106 177h24v14h-24z M141 177h24v39h-24z"/>
-    <path d="M173 94V61h16v38M200 220V133h29v87 M198 132q15-19 31 0M198 220h31M205 153h18M205 172h18" opacity=".65"/>
-    <path d="M226 161h46L328 98h64 M226 161h172 M226 161h48l54 68h64" stroke="url(#signalPath)" stroke-width="2.1"/>
-    <path d="M54 262h171M381 263h149" stroke-dasharray="3 6" opacity=".55"/>
-  </g>
-  <path d="M227 161h56" stroke="#d7f56e" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="284" cy="161" r="37" fill="#173529" stroke="#8eb78c" stroke-width="1.2"/>
-  <circle cx="284" cy="161" r="29" stroke="#d7f56e" stroke-width="1.5" fill="none"/>
-  <path d="m288 137-14 26h12l-3 20 16-26h-12z" fill="#d7f56e"/>
-  <g fill="#17372a" stroke="#8ab492" stroke-width="1.2">
-    <rect x="397" y="73" width="131" height="50" rx="11"/>
-    <rect x="397" y="136" width="131" height="50" rx="11"/>
-    <rect x="397" y="204" width="131" height="50" rx="11"/>
-  </g>
-  <g fill="#d7f56e"><circle cx="398" cy="98" r="4"/><circle cx="398" cy="161" r="4"/><circle cx="398" cy="229" r="4"/></g>
-  <g fill="none" stroke="#b9cdbb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="418" cy="96" r="6"/><path d="m422 100 5 5"/>
-    <path d="M412 157q6-3 13 0v12q-7-3-13 0z M425 157q7-3 13 0v12q-6-3-13 0"/>
-    <path d="M414 221h15v16h-15z M417 225h9M417 229h9M417 233h6"/>
-  </g>
-  <g font-family="system-ui,sans-serif" font-size="13" font-weight="650" fill="#e8f2e7"><text x="440" y="103">Discover</text><text x="445" y="166">Learn</text><text x="440" y="234">Decide</text></g>
-  <g font-family="system-ui,sans-serif" font-size="11" fill="#a8c3ad" letter-spacing=".7"><text x="55" y="282">FACILITY SIGNALS</text><text x="284" y="215" text-anchor="middle">OPPORTUNITY</text><text x="449" y="282" text-anchor="middle">EVIDENCE &amp; ACTION</text><text x="27" y="39">THE ZERO CAPEX LENS</text><text x="541" y="39" text-anchor="end">01</text><text x="29" y="314" font-size="9">ILLUSTRATIVE · NOT SITE MEASUREMENTS</text></g>
-</svg>'''
-    icons=[
-      '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/>',
-      '<path d="M3 6.5q4-2.5 9 0 5-2.5 9 0v13q-4-2.5-9 0-5-2.5-9 0V6.5zM12 6.5v13"/>',
-      '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h4M8 15h8M8 18h5"/>'
-    ]
-    cards=[
-      ('01','Discover','Action plans','Search real case records. Compare reported costs, energy savings and payback.','Explore cases','actions/','cases'),
-      ('02','Learn','Best practices','Understand how a measure works, what to check and when it may apply.','Explore guides','practices/','guides'),
-      ('03','Decide','Decision workspace','Turn promising evidence into scenarios, assessments and a local action plan.','Open workspace','workspace/','decide')
-    ]
-    portals=''.join(f'<a class="gateway {tone}" href="{ep}{route}"><div class="gateway-top"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{icon}</svg><span>{num} / {stage}</span></div><div><h3>{title}</h3><p>{desc}</p></div><span class="gateway-cta">{cta}<span aria-hidden="true">↗</span></span></a>' for (num,stage,title,desc,cta,route,tone),icon in zip(cards,icons))
+    manifest=json.loads((D/'manifest.json').read_text())
+    count=manifest['counts']['fullActions']; country_count=len(manifest['fullCoverage'])
+    # Real, traceable historical example: derive all headline values from the
+    # same source-attributed India record displayed in the evidence explorer.
+    cat=json.loads((D/'catalog.json').read_text())
+    sample=next(r for r in cat['cases'] if r['id']=='IN-COND-CA01')
+    item=html.escape(sample['slug'],quote=True)
+    energy=sample['energy'][0]; assert energy['unit']=='MWh/year' and sample['currency']=='USD'
+    energy_value=f"{energy['value']:g}"; capital=f"{sample['investment']:,.2f}"; pb=f"{sample['paybackYears']*12:g}"
     scene=f'''
 <main id="home" tabindex="-1" class="home-main">
  <section class="home-hero" aria-labelledby="home-title">
   <div class="shell home-hero-grid">
-    <div class="home-copy">
-      <p class="home-eyebrow"><span aria-hidden="true"></span> Independent industrial energy intelligence</p>
-      <h1 id="home-title">Find the energy savings <em>hiding in plain sight.</em></h1>
-      <p class="home-lede">ZeroCapEx turns published factory assessments into practical starting points for smarter energy decisions. Begin with the evidence, not the equipment budget.</p>
-      <div class="home-ctas"><a class="cta" href="{ep}actions/">Explore action plans <span aria-hidden="true">→</span></a><a class="home-text-link" href="{ep}workspace/">Open decision workspace <span aria-hidden="true">↗</span></a></div>
-    </div>
-    <div class="home-illustration">{nav_art}</div>
+   <div class="home-copy">
+    <p class="home-eyebrow"><span aria-hidden="true"></span> For industrial suppliers · APAC focus</p>
+    <h1 id="home-title">Cut emissions.<em>Start with what you have.</em></h1>
+    <p class="home-lede">When a buyer asks for a reduction plan, a new equipment budget is rarely the starting point. Find published factory actions, check what could work on your floor, and build a roadmap you can defend.</p>
+    <div class="home-ctas"><a class="cta" href="{ep}actions/">Explore action plans <span aria-hidden="true">→</span></a><a class="home-text-link" href="{ep}workspace/#roadmap">Model a roadmap <span aria-hidden="true">↗</span></a></div>
+   </div>
+   <article class="evidence-feature" aria-labelledby="sample-title">
+    <div class="feature-meta"><span><i aria-hidden="true"></i> FROM THE FIELD</span><span>India · Food manufacturing</span></div>
+    <svg viewBox="0 0 540 133" role="img" aria-label="Schematic of a compressor supplying an air line with a leak. Illustration, not measurements.">
+     <defs><pattern id="dot6" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#678876" opacity=".45"/></pattern></defs>
+     <rect width="540" height="133" fill="url(#dot6)"/>
+     <g fill="none" stroke="#a0c3b3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="66" width="86" height="37" rx="17"/><path d="M41 104v8m61-8v8M47 62v-9h36v10M56 51l-7-11 10-5 9 16m8-1 8-12 9 5-8 11M115 84h29v-41h73m23 0h88v45h131m-314-46v-6h68m29 1h92v45h126"/><circle cx="459" cy="85" r="7"/><path d="M239 35l-7 6 7 4-10 5"/></g>
+     <g fill="none" stroke="#def47c" stroke-width="2.3" stroke-linecap="round"><path d="m232 52-10 8m15-6-2 12m7-13 7 9"/><circle cx="234" cy="44" r="26" stroke-dasharray="3 6"/><path d="M260 43h26l18-20h63"/></g>
+     <g fill="#deebdd" font-family="system-ui,sans-serif" font-size="12" letter-spacing="1"><text x="373" y="26">AIR LOSS</text><text x="156" y="109" fill="#adc3b3">COMPRESSED AIR LINE</text></g></svg>
+    <h2 id="sample-title">A leak repair, not a replacement.</h2><p>A published factory audit put numbers on one repair option.</p>
+    <dl class="feature-values"><div><dt>Estimated energy saved</dt><dd>{energy_value}<small> MWh/yr</small></dd></div><div><dt>Study investment</dt><dd><small>US$</small>{capital}</dd></div><div><dt>Simple payback</dt><dd>{pb}<small> months</small></dd></div></dl>
+    <div class="feature-bottom"><span>2021 audit estimate · not verified savings</span><a href="{ep}cases/{item}/">Read the evidence ↗</a></div>
+   </article>
   </div>
  </section>
- <section class="shell home-paths" id="choose" aria-labelledby="choose-title">
-   <div class="home-paths-top"><div><p class="home-kicker">Your starting point</p><h2 id="choose-title">Explore at your own pace.</h2></div><p>Three ways to move from a question to a more informed decision.</p></div>
-   <div class="gateway-grid">{portals}</div>
+ <section class="shell decision-story" aria-labelledby="story-title">
+  <div class="story-intro"><p class="home-kicker">The decision, not just the dataset</p><h2 id="story-title">Would this work at <em>your</em> factory?</h2><p>A result from someone else’s plant is a lead. It is not your forecast.</p></div>
+  <ol class="decision-thread">
+    <li><span>01 · Evidence</span><strong>Find a comparable plant.</strong><p>See what the source actually reports: the action, its cost, its boundaries and what is missing.</p></li>
+    <li><span>02 · Site fit</span><strong>Check before spending.</strong><p>Use a field guide to identify the measurements, site constraints and owner you need.</p></li>
+    <li><span>03 · Investment</span><strong>Choose what goes first.</strong><p>Use your own assumptions to compare cost, schedule actions and test progress toward a target.</p></li>
+  </ol>
  </section>
- <section class="shell home-trust" aria-label="Research coverage and access">
-  <p><b>24,404</b> screened actions <span>·</span> <b>5</b> countries <span>·</span> <b>16</b> practice briefs</p><p>Free to explore · No sign-up · <a href="{ep}sources/">Sources &amp; limitations ↗</a></p>
- </section>
+ <section class="shell home-trust" aria-label="Research coverage and access"><p><b>{count:,}</b> action records <span>·</span> <b>{country_count}</b> source markets <span>·</span> <b>16</b> field guides. Most records are US audits.</p><p>Free to explore · <a href="{ep}sources/">Coverage &amp; sources ↗</a></p></section>
 </main>
 <div id="opening" class="opening-scene" aria-hidden="true">
   <div class="opening-core">
@@ -112,7 +89,7 @@ def split(dist,root,pre):
       <path d="M84 32 55 78h21l-9 38 33-50H79z" fill="#d7f56e" class="opening-bolt"/>
       <path d="M3 74h19M126 74h19M74 3v19M74 126v19" stroke="#afc9b3" opacity=".65"/>
     </svg>
-    <p>ZeroCapEx<span>.</span></p><small class="opening-trace">Signal <b>→</b> Opportunity <b>→</b> Evidence</small>
+    <p>ZeroCapEx<span>.</span></p><small class="opening-trace">Evidence <b>→</b> Site fit <b>→</b> Roadmap</small>
   </div>
 </div>
 <button class="opening-skip" id="opening-skip" type="button" hidden>Skip intro <span aria-hidden="true">↗</span></button>

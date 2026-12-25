@@ -4,3 +4,4 @@ full-source.zip
 uk-extra.json
 __pycache__/
 .DS_Store
+data/regional.json

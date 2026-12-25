@@ -51,9 +51,9 @@ if man.get('assets'):
      assert not re.search(r'[?&](?:amp;)?v=',url),(f,url)
    assert '<meta name="zc-build" content="'+man['build']+'">' in t,f
   if f==D/'workspace/index.html':
-   for n in ['decision-calc.js','decision-plan.js','decision-discover.js','plan41.js','decision-nav.js']:
+   for n in ['decision-calc.js','decision-plan.js','decision-discover.js','plan41.js','roadmap6.js','decision-nav.js']:
     assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)
-   for k in ['discover','fit','calculate','finance','plan','scenario']:assert 'id="'+k+'"' in t,k
+   for k in ['discover','fit','calculate','finance','plan','scenario','roadmap']:assert 'id="'+k+'"' in t,k
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
    if f==D/'index.html':

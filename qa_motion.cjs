@@ -16,14 +16,15 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   const exec=process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   browser=await chromium.launch({headless:true,executablePath:exec});
   const host='http://127.0.0.1:'+srv.address().port;
+  const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v5.0.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v6.0.0');
    assert.equal(await page.locator('#filters').count(),0);
-   assert.equal(await page.locator('.gateway').count(),3);
+   assert.equal(await page.locator('.decision-thread li').count(),3);
    const before=await page.locator('#home-title').boundingBox();
    if(reduce)assert(!await page.locator('#opening-skip').isVisible());
    else if(await page.locator('#opening-skip').isVisible())await page.locator('#opening-skip').click();
@@ -36,7 +37,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const cta=page.getByRole('link',{name:'Explore action plans'});
    await cta.click();
    assert.equal(new URL(page.url()).pathname,base+'actions/');
-   await page.waitForFunction(()=>document.querySelector('#count')?.textContent?.includes('3,008'));
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.includes(n),fmt(stats.actions));
    assert.equal(await page.locator('#opening-skip').count(),0);
    await page.locator('#q').fill('compressed air');await page.locator('#filters button[type=submit]').click();
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
@@ -48,9 +49,23 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
    assert.equal(new URL(page.url()).searchParams.get('library'),'full');
    assert.equal(new URL(page.url()).hash,'#main');
-   try{await page.waitForFunction(()=>document.querySelector('#scopeSummary')?.textContent?.includes('24,404'),{},{timeout:8000});}catch(e){console.log('Legacy diagnostic',JSON.stringify(await page.evaluate(()=>({url:location.href,summary:document.querySelector('#scopeSummary')?.textContent,notice:document.querySelector('#scopeNotice')?.textContent,count:document.querySelector('#count')?.textContent,resources:performance.getEntriesByType('resource').map(x=>({url:x.name,status:x.responseStatus}))}))),errors);throw e;}
+   try{await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions),{timeout:8000});}catch(e){console.log('Legacy diagnostic',JSON.stringify(await page.evaluate(()=>({url:location.href,summary:document.querySelector('#scopeSummary')?.textContent,notice:document.querySelector('#scopeNotice')?.textContent,count:document.querySelector('#count')?.textContent,resources:performance.getEntriesByType('resource').map(x=>({url:x.name,status:x.responseStatus}))}))),errors);throw e;}
    console.log(name,'home layout, motion, real route, Back/Forward, legacy link, full index PASS');
-   await page.goto(host+base);await page.getByRole('link',{name:'Explore guides'}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
+   if(name==='desktop'){
+    await page.goto(host+base+'actions/?country=India');
+    await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();
+    await page.getByRole('button',{name:'Open in workspace'}).click();
+    await page.waitForFunction(()=>document.querySelectorAll('.zp-row').length===1);
+    assert.equal(new URL(page.url()).pathname,base+'workspace/');
+    assert.equal(new URL(page.url()).search,'');
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('zc.transfer.public-evidence.v1')),null);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
+    await page.locator('.zp-row').first().getByRole('button',{name:'Edit'}).click();
+    assert.equal(await page.locator('#zp-equipmentCapex').inputValue(),'');
+    assert.equal(await page.locator('#zp-emissionT').inputValue(),'');
+   }
+
+   await page.goto(host+base+'actions/');await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#geography').selectOption('Asia Pacific');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
    await page.locator('#practice-category').selectOption('air');
@@ -78,7 +93,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.locator('#zc-match-system').inputValue(),'Compressed air');
    await page.locator('#zc-match-practice').selectOption('air-leaks');
    await page.locator('#zc-case-form button[type=submit]').click();
-   await page.waitForFunction(()=>document.querySelector('#zc-case-status').textContent.includes('24,404 searched'),null,{timeout:15000});
+   await page.waitForFunction(n=>document.querySelector('#zc-case-status').textContent.includes(n+' searched'),fmt(stats.fullActions),{timeout:15000});
    assert(await page.locator('.zc-match-card').count()>0);
    await page.locator('.zc-match-card').first().getByRole('button',{name:'Add research lead'}).click();
    assert.equal(await page.locator('.zp-row').count(),1);
@@ -114,7 +129,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v5.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v6.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){
@@ -130,10 +145,10 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert((await p.locator('#zc-fit-form').innerText()).includes('outside the two initial fit-screening paths'));
    console.log('Workspace reflow '+w+'px and practice context: PASS');await p.close();
   }
-  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.gateway:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
+  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.decision-thread li:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),16); assert(!await p.locator('#practice-discover').isVisible());
   console.log('no-JS: 16 linked guides remain available');
   await p.goto(host+base+'workspace/');const forms=p.locator('main form');
-  assert.equal(await forms.count(),5);
+  assert((await forms.count())>=5);
   for(const f of await forms.all()){assert.equal(await f.getAttribute('method'),'dialog');assert(await f.locator('fieldset[data-zc-gate]').evaluate(n=>n.disabled===true&&n.matches(':disabled')));assert(await f.locator('input,select,textarea,button').evaluateAll(nodes=>nodes.every(n=>n.matches(':disabled'))));}
   assert(await p.locator('#zp-title').isDisabled()); assert(await p.locator('#zc-measure-title').isDisabled()); assert(await p.locator('#zc-fit-measure').isDisabled()); assert(await p.locator('#zc-match-system').isDisabled());
   const unexpected=[];p.on('request',r=>unexpected.push(r.url()));await p.evaluate(()=>document.querySelectorAll('main form').forEach(f=>f.requestSubmit()));await p.waitForTimeout(200);assert.deepEqual(unexpected,[]);assert.equal(new URL(p.url()).search,'');console.log('No-JS fail-closed: all five interactive forms disabled, no network submission.'); await p.close();

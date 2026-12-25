@@ -35,6 +35,8 @@ jobs:
           node --check decision-plan.js
           node --check decision-nav.js
           node --check plan41.js
+          node --check roadmap6.js
+          node qa_roadmap6.cjs
           node qa_decision.cjs
           python3 validate.py
       - name: Exercise navigation on desktop, mobile and reduced motion
@@ -43,6 +45,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/zc-browser" --ignore-scripts --no-audit --no-fund --no-package-lock playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_motion.cjs
+          NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_roadmap_ui6.cjs
           NODE_PATH="$RUNNER_TEMP/zc-browser/node_modules" node qa_canonical.cjs
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -9,7 +9,8 @@
    const row=Object.fromEntries(fields.map(k=>[k,numeric.includes(k)?(['energyKwh','emissionT','annualBenefit'].includes(k)?signed(x[k]):num(x[k])):k==='overlapReview'?x[k]===true:clean(x[k])]));
    row.currency=row.currency.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(row.currency))row.currency='';
    row.title=row.title.trim().slice(0,180); row.overlap=row.overlap.trim();
-   row.include=x.include!==false;return row;
+   row.include=x.include!==false;
+   row.planId=typeof x.planId==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(x.planId)?x.planId:(globalThis.crypto?.randomUUID?.()||('zc'+Date.now().toString(36)+Math.random().toString(36).slice(2)));return row;
  };
  function score(r,ccy,discount,conflict=false) {
    if(conflict)return {reason:'Multiple selected measures share an overlap group'};
@@ -87,15 +88,16 @@
      item.append(E('p',(r.overlap?'Overlap group: '+r.overlap+' · ':'')+(r.overlapReview?'Non-overlap reviewed':'Needs non-overlap review'),'zp-caption'));
      const controls=E('div',undefined,'zp-tools'),label=E('label',undefined,'zp-check');const ck=E('input');ck.type='checkbox';ck.checked=r.include;ck.addEventListener('change',()=>{r.include=ck.checked;rows.forEach(x=>x.overlapReview=false);dirty('Scenario selection changed; please review overlaps.');});label.append(ck,document.createTextNode('Include in scenario'));
      controls.append(label,button('Edit',()=>edit(i)),button('Move up',()=>shift(i,-1),i===0),button('Move down',()=>shift(i,1),i===rows.length-1),button('Remove',()=>{rows.splice(i,1);reset();dirty('Action removed.');}));item.append(controls);list.append(item);
-   });scenario();
+   });scenario();document.dispatchEvent(new CustomEvent('zc:roadmap-rows',{detail:rows.map(r=>({...r}))}));
  }
- form.addEventListener('submit',e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(form));raw.overlapReview=form.elements.overlapReview.checked;const r=normalize(raw);if(!r.title)return;if(editing<0&&rows.length>=500){notice('Plan limit is 500 actions.');return;}if(editing>=0){r.include=rows[editing].include;const old=rows[editing];if(fields.some(k=>k!=='overlapReview'&&old[k]!==r[k]))rows.forEach(x=>x.overlapReview=false);rows[editing]=r;}else{rows.forEach(x=>x.overlapReview=false);rows.push(r);}reset();by('zp-editor').open=false;dirty('Action saved to current session.');});
+ form.addEventListener('submit',e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(form));raw.overlapReview=form.elements.overlapReview.checked;const r=normalize(raw);if(!r.title)return;if(editing<0&&rows.length>=500){notice('Plan limit is 500 actions.');return;}if(editing>=0){r.include=rows[editing].include;r.planId=rows[editing].planId;const old=rows[editing];if(fields.some(k=>k!=='overlapReview'&&old[k]!==r[k]))rows.forEach(x=>x.overlapReview=false);rows[editing]=r;}else{rows.forEach(x=>x.overlapReview=false);rows.push(r);}reset();by('zp-editor').open=false;dirty('Action saved to current session.');});
  by('zp-cancel').addEventListener('click',()=>{reset();by('zp-editor').open=false;});
  document.addEventListener('zc:add-measure',e=>{if(!e.detail)return;const r=normalize(e.detail);if(!r.title)return;if(rows.length>=500){notice('Plan limit is 500 actions.');return;}r.overlapReview=false;rows.forEach(x=>x.overlapReview=false);rows.push(r);reset();dirty('Added '+r.title+' to current session. Review its assumptions.');});
  curr.addEventListener('input',scenario);discount.addEventListener('input',scenario);
  by('zp-local-save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify({rows,currency:curr.value.toUpperCase(),discount:num(discount.value)}));notice('Plan saved only in this browser.');}catch{notice('Could not save locally. Use Export CSV or keep this tab open.');}});
  by('zp-clear').addEventListener('click',()=>{if(confirm('Clear every action and remove this device’s saved plan?')){rows=[];reset();try{localStorage.removeItem(key);}catch{notice('Session cleared. Local saved data could not be removed.');render();return;}notice('Plan cleared from this browser.');render();}});
  by('zp-csv').addEventListener('click',()=>{if(!rows.length){notice('Add an action before exporting.');return;}const cols=[...fields,'include'];const body=[cols.map(spreadsheetCell).join(','),...rows.map(r=>cols.map(k=>spreadsheetCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'})),a=E('a');a.href=url;a.download='ZeroCapEx-action-plan.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('CSV export requested by you.');});
+ document.addEventListener('zc:roadmap-request',()=>document.dispatchEvent(new CustomEvent('zc:roadmap-rows',{detail:rows.map(r=>({...r}))})));
  render();
 
  document.querySelectorAll('#zp-form').forEach(form=>{const gate=form.querySelector('[data-zc-gate]');if(gate)gate.disabled=false});

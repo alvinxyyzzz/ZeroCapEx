@@ -70,4 +70,18 @@ if(location.hash==='#fit'&&initial.get('practice')){
 updateMeasure();
 
  document.querySelectorAll('#zc-case-form,#zc-fit-form').forEach(form=>{const gate=form.querySelector('[data-zc-gate]');if(gate)gate.disabled=false});
+// One explicit transfer from the evidence library. Read IDs from this tab,
+// resolve only against the public catalog, and never inherit source economics.
+async function receiveSelected(){
+ let list;const key='zc.transfer.public-evidence.v1';
+ try{const raw=sessionStorage.getItem(key);if(!raw)return;list=JSON.parse(raw);if(!Array.isArray(list))return;}catch{return;}
+ const wanted=new Set(list.filter(id=>typeof id==='string'&&/^[A-Za-z0-9_.-]{1,140}$/.test(id)).slice(0,50));if(!wanted.size)return;
+ const note=e('zp-notice')||document.querySelector('#plan [role=status]');let seen=[];
+ const read=ev=>{seen=Array.isArray(ev.detail)?ev.detail:[]};document.addEventListener('zc:roadmap-rows',read);document.dispatchEvent(new Event('zc:roadmap-request'));
+ try{let recs=(await featured()).filter(r=>wanted.has(r.id));if(recs.length<wanted.size)recs=recs.concat((await extra()).filter(r=>wanted.has(r.id)));
+ let added=0;for(const r of recs){const h=new URL(href(r),base).href;if(seen.length>=500||seen.some(row=>row.source===h))continue;document.dispatchEvent(new CustomEvent('zc:add-measure',{detail:{title:r.title,system:r.system||'',source:h,notes:'Published reference '+r.id+'. Enter your own site assumptions; source estimates were not transferred.'}}));added++;}
+ sessionStorage.removeItem(key);if(note)note.textContent=added+' public evidence '+(added===1?'reference':'references')+' added. Existing entries are kept; site values are not filled in.';
+ }catch{if(note)note.textContent='The selected public references could not load. Reload to retry; any prior shortlist was preserved.';}finally{document.removeEventListener('zc:roadmap-rows',read);}
+}
+receiveSelected();
 })();

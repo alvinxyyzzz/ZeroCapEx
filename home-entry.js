@@ -1,7 +1,7 @@
 // Inline only on the homepage. Preserve old explorer bookmarks without showing
 // the entrance; never transmit user-entered decision values or rewrite a deep link.
 (() => {
-  const keys = new Set(['q','library','practice','country','sector','system','cap','energy','pay','status','scope','amount','carbon','benefit','stage','sort','page']);
+  const keys = new Set(['q','library','practice','country','sector','system','cap','energy','pay','status','scope','amount','carbon','benefit','stage','geography','lens','sort','page']);
   const u=new URL(location.href);
   const oldHash = /^(#main|#filters|#cards|#result-title|#explorer-title|#quickFilters|#count|#record(?:[-_].*)?)$/i;
   if ([...u.searchParams.keys()].some(k=>keys.has(k)) || oldHash.test(u.hash)) {

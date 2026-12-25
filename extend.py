@@ -82,17 +82,19 @@ put('index.html',F)
 sm=(D/'sitemap.xml').read_text().replace('</urlset>',''.join('<url><loc>'+esc(root+'/'+u)+'</loc></url>' for u in ['archive/']+[route(k) for k in sorted(cnt)])+'</urlset>');put('sitemap.xml',sm)
 sfp=D/'sources/index.html';t=sfp.read_text()
 breakdown=' · '.join(esc(str(k))+': '+f'{v:,}' for k,v in sorted(cc.items(),key=lambda item:-item[1]))
-info='<section class="panel"><h2>Featured vs. full library</h2><p>The '+f'{len(C):,}'+' featured records are a curated entry point. Switch to <a href="'+pre+'?library=full">all '+f'{total:,}'+' screened records</a> for every recommendation admitted by this edition’s published rules, not every recommendation in the upstream workbook.</p><p>'+breakdown+'. Most records describe US assessments. The seven German scenarios are alternatives at a single plant and must not be added together.</p><p>The US workbook contains '+f"{manifest['sourceUSAFullRows']:,}"+' recommendation rows; '+f"{manifest['screenedUSRows']:,}"+' remain after the filters above. This prioritizes legible economics and favors studies that report adequate data. A record is not proof of adoption or measured savings.</p><details><summary>US release inclusion / exclusion counts</summary><ul>'+''.join('<li>'+esc(str(v)+' — '+k.replace('_',' '))+'</li>' for k,v in manifest.get('firstExclusionWins',{}).items())+'</ul></details><p><a href="'+pre+'releases/expanded-index.json">Expanded manifest</a> · <a href="'+pre+'releases/full-release.zip">Complete attributed data snapshot (ZIP)</a> · <a href="'+pre+'archive/">JavaScript-free extended directory</a></p></section>'
+info='<section class="panel"><h2>Featured vs. full library</h2><p>The '+f'{len(C):,}'+' featured records are a curated entry point. Switch to <a href="'+pre+'?library=full">all '+f'{total:,}'+' screened records</a> for every recommendation admitted by this edition’s published rules, not every recommendation in the upstream workbook.</p><p>'+breakdown+'. Most records describe US assessments. Seven legacy German scenarios are alternatives at one plant; never add those alternatives together.</p><p>The US workbook contains '+f"{manifest['sourceUSAFullRows']:,}"+' recommendation rows; '+f"{manifest['screenedUSRows']:,}"+' remain after the filters above. This prioritizes legible economics and favors studies that report adequate data. A record is not proof of adoption or measured savings.</p><details><summary>US release inclusion / exclusion counts</summary><ul>'+''.join('<li>'+esc(str(v)+' — '+k.replace('_',' '))+'</li>' for k,v in manifest.get('firstExclusionWins',{}).items())+'</ul></details><p><a href="'+pre+'releases/expanded-index.json">Expanded manifest</a> · <a href="'+pre+'releases/full-release.zip">Complete attributed data snapshot (ZIP)</a> · <a href="'+pre+'archive/">JavaScript-free extended directory</a></p></section>'
 t=t.replace('<h2>Source register</h2>',info+'<h2>Source register (featured edition)</h2>');sfp.write_text(t)
 for k in families:
  q=D/'practices'/k/'index.html';txt=q.read_text();txt=txt.replace('>Explore all ', '>Explore featured ').replace('</section><div class="sectionHead"><h2>Related case records', '</section><p><a href="'+pre+'?library=full&amp;practice='+k+'">Search the complete library for this practice</a></p><div class="sectionHead"><h2>Related case records');q.write_text(txt)
 archive=Z if Z.is_file() else E.parent/'expanded-release.zip';assert archive.is_file()
 (D/'releases').mkdir(exist_ok=True);shutil.copy(archive,D/'releases/full-release.zip')
 with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as z:
+ if (B/'data/regional.json').is_file():z.write(B/'data/regional.json','supplements/regional.json')
+ z.write(B/'REGIONAL_PROVENANCE.md','supplements/REGIONAL_PROVENANCE.md')
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
- z.writestr('README-ZeroCapEx-v1.1.txt',f'Full ZeroCapEx v1.1 release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
-manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Original corpus edition counts exclude UK supplement. Current V1.1 counts include it.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'1.1','interfaceVersion':'5.0.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+ z.writestr('README-ZeroCapEx-current.txt',f'Full ZeroCapEx evidence release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json + supplements/regional.json. Distinct stage and cost coverage; regional planned actions are not verified or zero-cost. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
+manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Legacy source snapshot counts exclude regional supplements. currentTotalCardCount and currentCoverage include admitted source-attributed regional measures.';put('releases/expanded-index.json',js(manifest))
+M.update({'version':'2.0','interfaceVersion':'6.0.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -106,12 +108,12 @@ enhance(D,pre)
 bridge(D,pre,C)
 from evidence41 import enhance as evidence_layout
 evidence_layout(D,pre)
-decision_scripts=('decision-calc.js','decision-plan.js','decision-discover.js','plan41.js','decision-nav.js')
+decision_scripts=('decision-calc.js','decision-plan.js','decision-discover.js','plan41.js','roadmap6.js','decision-nav.js')
 for name in ('navigation.js','practice.js')+decision_scripts:
     shutil.copyfile(B/name,D/name)
 with (D/'style.css').open('a') as bundle:
-    bundle.write('\n'+(B/'motion.css').read_text()+'\n'+(B/'practice.css').read_text()+'\n'+(B/'home5.css').read_text())
-    for css in ('decision.css','decision-calc.css','decision-plan.css','decision-discover.css','calc41.css','plan41.css','evidence41.css'):
+    bundle.write('\n'+(B/'motion.css').read_text()+'\n'+(B/'practice.css').read_text()+ '\n'+(B/'home5.css').read_text()+'\n'+(B/'value6.css').read_text())
+    for css in ('decision.css','decision-calc.css','decision-plan.css','decision-discover.css','calc41.css','plan41.css','evidence41.css','roadmap6.css'):
         if (B/css).exists():bundle.write('\n'+(B/css).read_text())
 assets={}
 def fingerprint(name):
@@ -133,14 +135,16 @@ for n in ('style.css','app.js','intro.js','navigation.js','practice.js','icon.sv
 put('workspace/index.html',create(pre,root,shell,assets))
 from progressive import split
 split(D,root,pre)
+from library6 import enhance as unify
+unify(D,root,pre,cc)
 smp=D/'sitemap.xml';smp.write_text(smp.read_text().replace('</urlset>','<url><loc>'+esc(root+'/workspace/')+'</loc></url></urlset>'))
 # One current release; every visible product URL is clean and shareable.
 # A content identifier changes whenever application sources or input data change.
-release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.py','.js','.css')]+[B/'data/input-manifest.json'])
+release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.py','.js','.css')]+[B/'data/input-manifest.json']+sorted((B/'data').glob('regional*.json')))
 release=hashlib.sha256(b''.join(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest() for p in release_inputs)).hexdigest()[:20]
 marker='<meta name="zc-build" content="'+release+'"><meta name="zc-root" content="'+esc(pre)+'">'
 bootstrap='<script>'+(B/'canonical-entry.js').read_text()+'</script>'
-put('current-release.json',js({'build':release,'interfaceVersion':'5.0.0'}))
+put('current-release.json',js({'build':release,'interfaceVersion':'6.0.0'}))
 shutil.copyfile(B/'latest-page.js',D/'latest-page.js')
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -154,7 +158,7 @@ for file in D.rglob('*.html'):
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
 target=pre
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v5.0.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v5.0.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v6.0.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v6.0.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -162,8 +166,8 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='5.0.0'
-M['phase2']={'status':'public free beta','modules':['Similar Case Finder','Action Finder','Engineering Calculators','CAPEX & Payback Calculator','Action Plan Builder','MACC / Scenario Analysis'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
+M['interfaceVersion']='6.0.0'
+M['phase2']={'status':'public free beta','modules':['Similar Case Finder','Action Finder','Engineering Calculators','CAPEX & Payback Calculator','Action Plan Builder','MACC','Multi-year Roadmap & RE procurement scenario'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['build']=release
 M['dataVersion']=M['version']
 M['assets']=assets

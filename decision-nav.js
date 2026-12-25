@@ -2,7 +2,7 @@
  'use strict';
  const body=document.querySelector('.dw-body'),rail=document.querySelector('.dw-steps');
  if(!body||!rail)return;
- const ids=['discover','fit','calculate','finance','plan','scenario'], by=id=>document.getElementById(id);
+ const ids=['discover','fit','calculate','finance','plan','scenario','roadmap'], by=id=>document.getElementById(id);
  const panes=ids.map(by), links=ids.map(id=>rail.querySelector('[data-step="'+id+'"]'));
  if(panes.some(x=>!x)||links.some(x=>!x))return;
  const labels=links.map(x=>x.querySelector('strong').textContent), select=by('dw-task-select');
@@ -23,6 +23,7 @@
    states.calculate=energy==='Not established'?'Needs inputs':'Scenario calculated';
    states.finance=pay==='Not established'?'Needs assumptions':'Scenario calculated';
    states.plan=planCount?planCount+' '+(planCount===1?'draft':'drafts'):'Empty';
+   states.roadmap=by('zr-results')?.dataset.state||'Needs inputs';
    states.scenario=by('zp-macc')?.querySelector('svg')?'Curve available':'Awaiting review';
    for(let i=0;i<ids.length;i++){const n=links[i].querySelector('[data-state]'); n.textContent=states[ids[i]];}
    snap('dw-task-state',states[ids[current]]);
@@ -40,7 +41,7 @@
    current=index;loading=true;
    panes.forEach((p,i)=>{p.hidden=i!==index;});
    links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
-   select.value=ids[index];snap('dw-task-index',String(index+1).padStart(2,'0')+' / 06');snap('dw-task-name',labels[index]);snap('dw-task-state',states[ids[index]]||'Not started');
+   select.value=ids[index];snap('dw-task-index',String(index+1).padStart(2,'0')+' / '+String(ids.length).padStart(2,'0'));snap('dw-task-name',labels[index]);snap('dw-task-state',states[ids[index]]||'Not started');
    prev.hidden=index===0;next.hidden=index===ids.length-1;
    if(index>0){prev.href='#'+ids[index-1];prev.textContent='← '+labels[index-1];}
    if(index<ids.length-1){next.href='#'+ids[index+1];next.textContent='Next · '+labels[index+1]+' →';}
@@ -71,7 +72,7 @@
  window.addEventListener('hashchange',()=>{if(fromHash()!==current)show(fromHash(),{focus:true,scroll:true});});
  let pending=false;
  const obs=new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;info()});}});
- for(const id of ['zc-case-results','zc-case-status','zc-fit-result','zc-eng-result','zc-fin-result','zp-list','zp-macc','zp-status']){
+ for(const id of ['zc-case-results','zc-case-status','zc-fit-result','zc-eng-result','zc-fin-result','zp-list','zp-macc','zp-status','zr-results']){
    const n=by(id);if(n)obs.observe(n,{subtree:true,childList:true,characterData:true});
  }
  document.addEventListener('zc:add-measure',()=>{
