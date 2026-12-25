@@ -37,7 +37,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
     await page.mouse.wheel(0,-30);await page.waitForTimeout(940);
     assert.notEqual((await snapshot()).hash,'#main','manual gesture interrupted in-page motion');
    }
-   await page.goto(host+base+'practices/');
+   await page.goto(host+base+'?v=3.2'); await page.getByRole('link',{name:'Browse best practices'}).click(); assert.equal(new URL(page.url()).searchParams.get('v'),'3.2');
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<16);
    await page.locator('#practice-category').selectOption('air');
@@ -45,7 +45,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await chosen.getByRole('link').click(); await page.locator('#practice-back').waitFor();
    assert(new URL(page.url()).searchParams.get('fromCategory')==='air');
    await page.locator('#practice-back').click(); await page.locator('#practice-query').waitFor();
-   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId);
+   assert.equal(await q.inputValue(),'leak'); assert.equal(await page.locator('#practice-category').inputValue(),'air'); assert.equal(new URL(page.url()).hash,'#'+chosenId); assert.equal(new URL(page.url()).searchParams.get('v'),'3.2');
    assert.equal(await page.evaluate(()=>document.activeElement.id),chosenId);
    await q.fill('no such practice zzz');assert(await page.locator('#practice-empty').isVisible());await page.locator('#practice-clear').click();
    assert.equal(await page.locator('.practice-card:visible').count(),16);

@@ -45,6 +45,10 @@ if man.get('assets'):
   if f!=D/'launch-v3-1/index.html':
    assert '/'+man['assets']['navigation.js']['filename']+'"' in t,f
    assert (('/'+man['assets']['practice.js']['filename']+'"') in t)==f.is_relative_to(D/'practices'),f
+  if f!=D/'launch-v3-1/index.html':
+   for url in re.findall(r'<a\b[^>]*?\shref="([^"]*)"',t):
+    if url.startswith(prefix+'/practices/'):
+     assert 'v=3.2' in url,(f,url)
   for n in ['app.js','intro.js']:
    assert not re.search(r'src="[^"]*/'+re.escape(n)+r'"',t),(f,n)
    if f==D/'index.html':assert '/'+man['assets'][n]['filename']+'"' in t,(f,n)

@@ -122,8 +122,12 @@ for name in ('search-index.json','extra-search.json'):
 ap.write_text(script)
 for n in ('style.css','app.js','intro.js','navigation.js','practice.js','icon.svg'):
     fingerprint(n)
+# These HTML routes may still be warm in a visitor's browser after a release.
+# Version the visible navigation, not canonical URLs, sitemap or data deep links.
+practice_anchor=re.compile(r'(<a\b[^>]*?\shref=")('+re.escape(pre)+r'practices/(?:[a-z0-9-]+/)?)(#[^"]*)?"')
 for file in D.rglob('*.html'):
     content=file.read_text()
+    content=practice_anchor.sub(lambda m: m[1]+m[2]+'?v=3.2'+(m[3] or '')+'"',content)
     nav='<script defer src="'+pre+'navigation.js"></script>'
     practices='<script defer src="'+pre+'practice.js"></script>' if file.is_relative_to(D/'practices') else ''
     content=content.replace('</body>',nav+practices+'</body>')
