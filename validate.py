@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Release QA: fails if public fields, URLs, crosslinks or critical reference values drift."""
+from pathlib import Path
+import json, re, hashlib
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+from collections import Counter
+D=Path(__file__).resolve().parent/'dist';p=json.loads((D/'catalog.json').read_text());idx=json.loads((D/'search-index.json').read_text());man=json.loads((D/'manifest.json').read_text())
+rows=p['cases'];s={x['id']:x for x in p['sources']};assert len(rows)==len(idx['cases'])==man['counts']['actions'];assert len(rows)==len(set(x['id'] for x in rows))
+canon=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',(D/'index.html').read_text()).group(1))['url']
+prefix=urlsplit(canon).path.rstrip('/')
+def rel(x):return x[len(prefix):].lstrip('/') if prefix and x.startswith(prefix+'/') else x.lstrip('/')
+class Linker(HTMLParser):
+ def __init__(self):super().__init__();self.links=[]
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  if tag=='a' and a.get('href','').startswith('/'):self.links.append(rel(urlsplit(a['href']).path))
+nlinks=0;paths=list(D.rglob('*.html'));indexed=0
+for path in paths:
+ text=path.read_text();h=Linker();h.feed(text);assert '<h1>' in text and 'rel="canonical"' in text,path
+ for x in set(h.links):
+  assert (D/x).exists(),(path,x);nlinks+=1
+ for bad in ['drive.google.com','docs.google.com','/workspace/','/home/agent/','@outlook.com','@hotmail.com','RESET Carbon','Bearer ','-----BEGIN','PRIVATE KEY']:
+  assert bad not in text,(path,bad)
+for r in rows:
+ assert (D/'cases'/r['slug']/'index.html').exists()
+ assert r['sourceId'] in s and r['locator'] and r['scope'] and r['stage'] and r['status'],r['id']
+ assert all(e.get('value') is not None and e.get('unit') for e in r.get('energy',[]))
+ assert r['investment'] is None or isinstance(r['investment'],(int,float,dict))
+ca=next(r for r in rows if r['id']=='IN-COND-CA01')
+assert ca['investment']==813.01 and ca['annualBenefit']==1560.98 and abs(ca['paybackYears']-.5)<1e-7 and ca['energy'][0]['value']==17.28 and ca.get('ghg') is None
+assert 'air-leaks' in ca['practices'];assert man['sha256_catalog']==hashlib.sha256((D/'catalog.json').read_bytes()).hexdigest()
+plain=(D/'catalog.json').read_text();assert not any(x in plain for x in ('drive.google.com','docs.google.com','/workspace/','/home/agent/','PRIVATE KEY','@outlook.com','@hotmail.com','RESET Carbon'))
+print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))

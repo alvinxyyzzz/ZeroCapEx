@@ -1,0 +1,6 @@
+dist/
+source-public.json
+full-source.zip
+uk-extra.json
+__pycache__/
+.DS_Store

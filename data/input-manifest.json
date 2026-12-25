@@ -1,0 +1,18 @@
+{
+  "sha256": "44bead9edd1138c2108bc6cdd000f999c7d5a340b0ee88470ae770e7d9123153",
+  "size": 1233673,
+  "inputs": {
+    "source-public.json": {
+      "sha256": "e4487997a584f52d41492290d97abfde852d25c282e6d8be0c9a23861e1ba83e",
+      "size": 2486741
+    },
+    "full-source.zip": {
+      "sha256": "3b9a3971d52584bce5677b2c4da0370e0d46c06826f694e239936e815a15d68a",
+      "size": 1039439
+    },
+    "uk-extra.json": {
+      "sha256": "0d518e9e49df91fee99f3d0ba54c97762963ae0b7753a90ca0fedf22dee9019f",
+      "size": 12330
+    }
+  }
+}
