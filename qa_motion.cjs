@@ -88,8 +88,8 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   console.log('no-JS: 16 linked guides remain available');
   await p.goto(host+base+'workspace/?v=4.0.1');const forms=p.locator('main form');
   assert.equal(await forms.count(),5);
-  for(const f of await forms.all()){assert.equal(await f.getAttribute('method'),'dialog');assert(await f.locator('fieldset[data-zc-gate]').isDisabled());}
+  for(const f of await forms.all()){assert.equal(await f.getAttribute('method'),'dialog');assert(await f.locator('fieldset[data-zc-gate]').evaluate(n=>n.disabled===true&&n.matches(':disabled')));assert(await f.locator('input,select,textarea,button').evaluateAll(nodes=>nodes.every(n=>n.matches(':disabled'))));}
   assert(await p.locator('#zp-title').isDisabled()); assert(await p.locator('#zc-measure-title').isDisabled()); assert(await p.locator('#zc-fit-measure').isDisabled()); assert(await p.locator('#zc-match-system').isDisabled());
-  assert.equal(new URL(p.url()).search,'?v=4.0.1');console.log('No-JS fail-closed: all five interactive forms disabled, no network submission.'); await p.close();
+  const unexpected=[];p.on('request',r=>unexpected.push(r.url()));await p.evaluate(()=>document.querySelectorAll('main form').forEach(f=>f.requestSubmit()));await p.waitForTimeout(200);assert.deepEqual(unexpected,[]);assert.equal(new URL(p.url()).search,'?v=4.0.1');console.log('No-JS fail-closed: all five interactive forms disabled, no network submission.'); await p.close();
  }finally{if(browser)await browser.close();srv.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
