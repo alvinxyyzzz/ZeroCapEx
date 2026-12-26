@@ -33,9 +33,8 @@ def enhance(dist,root,pre,cc):
     t=t.replace('Energy / year','Reported resource saving').replace('Reported resources / year','Reported resource impact')
     t=t.replace('<div class="filter-help">','<div class="filter-help">',1)
     t=t.replace('Best practice library →','Open field guides →').replace('Featured order','APAC first')
-    tray='<section id="lead-tray" class="lead-tray" hidden aria-label="Selected actions"><div><b id="lead-count">Selected cases</b><p>Take up to 50 public references into your shortlist. Site savings and cost inputs start blank.</p></div><button type="button" id="lead-clear" class="btn light">Clear selection</button><button type="button" id="lead-go" class="btn">Open in workspace →</button><span role="status" id="lead-message"></span></section>'
+    tray='<section id="lead-tray" class="lead-tray" hidden aria-label="Selected actions"><div><b id="lead-count">Selected cases</b><p>Add up to 50 public references. Your site cost and savings inputs stay blank.</p></div><button type="button" id="lead-clear" class="btn light">Clear selection</button><button type="button" id="lead-go" class="btn">Add to Action Plan →</button><span role="status" id="lead-message"></span></section>'
     t=t.replace('<div class="applied"',tray+'<div class="applied"',1)
-    t=t.replace('<div class="filter-help">','<div class="filter-help"><a href="'+pre+'workspace/#discover">Similar case search ↗</a> · <a href="'+pre+'workspace/#fit">Applicability check ↗</a> · ',1)
     t=t.replace('id="count" role="status" aria-live="polite">Featured records','id="count" role="status" aria-live="polite">Loading action records…')
     t=re.sub(r'(<div id="cards" class="cards results">).*?(</div><div class="pagination")',lambda m:m.group(1)+'<div class="empty" aria-hidden="true">Loading the action library…</div>'+m.group(2),t,count=1,flags=re.S)
     t=t.replace('Featured case directory','Case directory').replace('Extended case directory','Assessment archive')
@@ -47,7 +46,7 @@ def enhance(dist,root,pre,cc):
     p=D/'sources/index.html';t=p.read_text()
     country_grid='<div class="source-country-grid" aria-label="Full screened library country coverage">'+''.join('<a href="'+pre+'actions/?'+escape(urlencode({'country':c}),quote=True)+'"><span>'+escape(c)+'</span><strong>'+f'{n:,}'+'</strong></a>' for c,n in sorted(cc.items(),key=lambda x:(x[0] not in APAC,x[0])))+'</div>'
     t=re.sub(r'<p>United States: [^<]+Geographic coverage does not make the library globally representative\.</p>', '<p>Full screened library: '+f'{sum(cc.values()):,}'+' records across '+str(len(cc))+' markets. The US archive is the majority; counts are measures, packages or alternatives, not unique factories or a representative sample.</p>'+country_grid,t,count=1)
-    section='<section class="panel" id="regional-coverage"><p class="kicker">Regional acquisition · APAC expansion</p><h2>What came from each market?</h2><p>Original regional plans and studies are sources of ideas, not a representative sample. The US archive remains the majority. Costs are deliberately blank when not reported for an individual action.</p><ul>'+''.join('<li>'+escape(k)+': '+f'{v:,}'+' regional records</li>' for k,v in sorted(cnt.items()))+'</ul><p>'+escape(' · '.join(k+': '+str(v) for k,v in sorted(m.items())))+'</p>'
+    section='<section class="panel" id="regional-coverage"><p class="kicker">Regional acquisition · APAC expansion</p><h2>Coverage gaps and acquisition decisions</h2><p>These sources support industrial case discovery, not a representative sample. Costs remain blank when not reported for an individual action. Review the decisions below to see where coverage and reuse rights are still limited.</p>'
     if reg.get('coverageReview'):
         section+='<details><summary>Collection notes and remaining gaps</summary><ul>'
         for z in reg['coverageReview']:

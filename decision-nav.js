@@ -15,7 +15,7 @@
    snap('dw-snap-energy',energy);snap('dw-snap-carbon',carbon);snap('dw-snap-pay',pay);
    const planCount=document.querySelectorAll('#zp-list .zp-row').length; snap('dw-snap-plan',planCount+' '+(planCount===1?'action':'actions'));
    const planStatus=by('zp-status')?.textContent||'';
-   snap('dw-save-status',/saved local|saved only|plan saved/i.test(planStatus)?'Saved on this device.':'Unsaved drafts will be lost on leaving or reloading.');
+   snap('dw-save-status',/saved local|saved only|plan saved/i.test(planStatus)?'Saved on this device.':/Tab storage unavailable/i.test(planStatus)?'Save on this device before leaving.':'Committed actions stay in this tab. Save on this device for later.');
    const caseCount=document.querySelectorAll('#zc-case-results .zc-match-card').length, caseStatus=by('zc-case-status')?.textContent||'';
    states.discover=caseCount?'Results available':/eligible records/.test(caseStatus)?'No matching cases':'Not started';
    const fit=by('zc-fit-result')?.querySelector('.zc-fit-output');

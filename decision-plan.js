@@ -33,13 +33,14 @@
  if(typeof module!=='undefined'&&module.exports){module.exports={num,normalize,score,spreadsheetCell};return;}
  const by=id=>document.getElementById(id),form=by('zp-form');if(!form)return;
  const key='zerocapex.actionPlan.v1',list=by('zp-list'),status=by('zp-status'),macc=by('zp-macc'),curr=by('zp-scenario-currency'),discount=by('zp-discount');
- let rows=[],editing=-1;
- try{const data=JSON.parse(localStorage.getItem(key)||'null');if(data&&Array.isArray(data.rows)){rows=data.rows.slice(0,500).filter(r=>r&&typeof r==='object').map(normalize).filter(r=>r.title);if(/^[A-Z]{3}$/.test(data.currency))curr.value=data.currency;if(num(data.discount)!==null&&num(data.discount)<=100)discount.value=data.discount;status.textContent='Saved local plan restored.';}}catch{}
+ let rows=[],editing=-1;const tabKey='zerocapex.actionPlan.tab.v1';
+ try{const draft=sessionStorage.getItem(tabKey);const data=JSON.parse(draft||localStorage.getItem(key)||'null');if(data&&Array.isArray(data.rows)){rows=data.rows.slice(0,500).filter(r=>r&&typeof r==='object').map(normalize).filter(r=>r.title);if(/^[A-Z]{3}$/.test(data.currency))curr.value=data.currency;if(num(data.discount)!==null&&num(data.discount)<=100)discount.value=data.discount;status.textContent=draft?'Working action plan restored in this tab.':'Saved local plan restored.';}}catch{}
  const fmt=v=>v===null||!Number.isFinite(v)?'Unknown':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(v);
  function E(tag,content,cls){const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;}
  function button(label,fn,disabled=false){const n=E('button',label,'btn light');n.type='button';n.disabled=disabled;n.addEventListener('click',fn);return n;}
  function notice(text){status.textContent=text;}
- function dirty(text){notice(text+' Save on this device to retain these changes.');render();}
+ function stash(){try{sessionStorage.setItem(tabKey,JSON.stringify({rows,currency:curr.value.toUpperCase(),discount:num(discount.value)}));return true;}catch{return false;}}
+ function dirty(text){const kept=stash();notice(text+(kept?' Working copy kept in this tab. Save on this device for later.':' Tab storage unavailable. Save on this device before leaving.'));render();}
  function reset(){editing=-1;form.reset();by('zp-save-row').textContent='Add action';by('zp-edit-summary').textContent='Add a measure manually';}
  function edit(i){editing=i;for(const k of fields){const input=form.elements[k];if(k==='overlapReview')input.checked=rows[i][k];else input.value=rows[i][k]??'';}by('zp-editor').open=true;by('zp-edit-summary').textContent='Edit action';by('zp-save-row').textContent='Update action';form.elements.title.focus();}
  function shift(i,d){if(i+d<0||i+d>=rows.length)return;reset();[rows[i],rows[i+d]]=[rows[i+d],rows[i]];dirty('Action reordered.');}
@@ -82,9 +83,9 @@
  }
  function render(){
    list.replaceChildren();
-   if(!rows.length)list.append(E('p','Your plan is empty. Add a case, practice or calculated scenario.','zp-empty'));
+   if(!rows.length){const box=E('div',undefined,'zp-empty');box.append(E('h3','Start with a candidate measure'),E('p','Browse published cases, add your own action, or calculate site savings. All three paths build the same portfolio.'));const links=E('div',undefined,'zp-tools'),calc=E('a','Calculate site savings →','btn light');calc.href='#calculate';links.append(calc);box.append(links);list.append(box);}
    rows.forEach((r,i)=>{
-     const item=E('article',undefined,'zp-row');const title=E('h3',r.title),sub=E('p',[r.system,r.source].filter(Boolean).join(' · ')||'No source specified','zp-caption');item.append(title,sub);
+     const item=E('article',undefined,'zp-row');const title=E('h3',r.title),sub=E('p',r.system||'Equipment not specified','zp-caption');if(r.source){try{const u=new URL(r.source,location.href),base=new URL(window.ZCDecision?.base||'./',location.href);if(u.origin===base.origin&&u.pathname.startsWith(base.pathname)&&(u.pathname.includes('/cases/')||u.pathname.includes('/archive/')||u.pathname.includes('/practices/'))){const a=E('a','Original evidence ↗');a.href=u.href;sub.append(document.createTextNode(' · '),a);}else sub.append(document.createTextNode(' · '+r.source));}catch{sub.append(document.createTextNode(' · '+r.source));}}item.append(title,sub);
      const vals=E('div',undefined,'zp-row-values');for(const [k,u] of [['energyKwh','kWh/yr'],['emissionT','tCO₂e/yr'],['equipmentCapex',r.currency+' equipment CAPEX'],['otherCapex',r.currency+' other upfront']])vals.append(E('span',fmt(r[k])+' '+u));item.append(vals);
      if(r.notes)item.append(E('p',r.notes,'zp-note'));
      item.append(E('p',(r.overlap?'Overlap group: '+r.overlap+' · ':'')+(r.overlapReview?'Non-overlap reviewed':'Needs non-overlap review'),'zp-caption'));
@@ -96,9 +97,9 @@
  by('zp-cancel').addEventListener('click',()=>{reset();by('zp-editor').open=false;});
  document.addEventListener('zc:add-measure',e=>{if(!e.detail)return;const r=normalize(e.detail);if(!r.title)return;if(rows.length>=500){notice('Plan limit is 500 actions.');return;}r.overlapReview=false;rows.forEach(x=>x.overlapReview=false);rows.push(r);reset();dirty('Added '+r.title+' to current session. Review its assumptions.');});
  document.addEventListener('zc:upsert-measure',e=>{const r=normalize(e.detail||{});if(!r.title)return;const i=rows.findIndex(x=>x.planId===r.planId);if(i<0&&rows.length>=500){notice('Plan limit is 500 actions.');return;}rows.forEach(x=>x.overlapReview=false);r.overlapReview=false;if(i>=0){r.include=rows[i].include;rows[i]=r;}else rows.push(r);reset();dirty(i>=0?'Linked calculator action updated.':'Linked calculator action added.');});
- curr.addEventListener('input',scenario);discount.addEventListener('input',scenario);by('zp-cap-budget')?.addEventListener('input',scenario);by('zp-pay-limit')?.addEventListener('input',scenario);
- by('zp-local-save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify({rows,currency:curr.value.toUpperCase(),discount:num(discount.value)}));notice('Plan saved only in this browser.');}catch{notice('Could not save locally. Use Export CSV or keep this tab open.');}});
- by('zp-clear').addEventListener('click',()=>{if(confirm('Clear every action and remove this device’s saved plan?')){rows=[];reset();try{localStorage.removeItem(key);}catch{notice('Session cleared. Local saved data could not be removed.');render();return;}notice('Plan cleared from this browser.');render();}});
+ curr.addEventListener('input',()=>{stash();scenario()});discount.addEventListener('input',()=>{stash();scenario()});by('zp-cap-budget')?.addEventListener('input',scenario);by('zp-pay-limit')?.addEventListener('input',scenario);
+ by('zp-local-save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify({rows,currency:curr.value.toUpperCase(),discount:num(discount.value)}));stash();notice('Plan saved only in this browser.');}catch{notice('Could not save locally. Use Export CSV or keep this tab open.');}});
+ by('zp-clear').addEventListener('click',()=>{if(confirm('Clear every action and remove this device’s saved plan?')){rows=[];reset();try{localStorage.removeItem(key);sessionStorage.removeItem(tabKey);}catch{notice('Session cleared. Local saved data could not be removed.');render();return;}notice('Plan cleared from this browser.');render();}});
  by('zp-csv').addEventListener('click',()=>{if(!rows.length){notice('Add an action before exporting.');return;}const cols=[...fields,'include'];const body=[cols.map(spreadsheetCell).join(','),...rows.map(r=>cols.map(k=>spreadsheetCell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'})),a=E('a');a.href=url;a.download='ZeroCapEx-action-plan.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('CSV export requested by you.');});
  document.addEventListener('zc:roadmap-request',()=>document.dispatchEvent(new CustomEvent('zc:roadmap-rows',{detail:rows.map(r=>({...r}))})));
  render();

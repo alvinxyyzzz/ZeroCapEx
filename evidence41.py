@@ -3,6 +3,7 @@ import re,json
 from pathlib import Path
 from html import escape
 from urllib.parse import urlencode
+from decision import related_url
 
 def esc(s):return escape(str(s),quote=True)
 
@@ -36,14 +37,14 @@ def enhance(dist,pre):
         bridge=match.group()
         text=text[:match.start()]+text[match.end():]
         title='<h2 style="margin-top:23px">Reported economics &amp; resources</h2>'
-        nav='<nav class="case-jumps practice-contents" aria-label="Case sections"><a href="#reported">Reported values</a><a href="#next-steps">Compare cases</a><a href="#read-evidence">Evidence &amp; limitations</a><a href="#source-record">Original source</a></nav>'
+        nav='<nav class="case-jumps practice-contents" aria-label="Case sections"><a href="#reported">Reported values</a><a href="#next-steps">Next step</a><a href="#read-evidence">Evidence &amp; limitations</a><a href="#source-record">Original source</a></nav>'
         text=text.replace(title,nav+'<section class="case-reported" id="reported" aria-labelledby="reported-values-heading"><div class="case-section-header"><div><span class="kicker">01 / Original assessment</span><h2 id="reported-values-heading">Reported economics &amp; resources</h2></div><span class="evidence-descriptor">Source values</span></div>',1)
         text=text.replace('<p class="result-caution">','<p class="result-caution evidence-caution">',1)
         old=re.search(r'<div class="values">(.*?)</div>((?:<p class="small-note">.*?</p>)*)<section class="panel evidence">',text,re.S)
         if not old:raise ValueError('Expected six reported values: '+str(p))
         metrics=re.findall(r'<div class="metric"><small>(.*?)</small><b>(.*?)</b>(.*?)</div>',old.group(1),re.S)
         if len(metrics)!=6:raise ValueError('Unexpected metric count: '+str(p))
-        grid='<dl class="values case-values">'+''.join('<div class="metric"><dt>'+k+'</dt><dd><b>'+v+'</b>'+support+'</dd></div>' for k,v,support in metrics)+'</dl>'+old.group(2)+'</section><section class="case-next" id="next-steps" aria-label="Compare related evidence">'+bridge+'</section><section class="panel evidence case-evidence" id="read-evidence">'
+        grid='<dl class="values case-values">'+''.join('<div class="metric"><dt>'+k+'</dt><dd><b>'+v+'</b>'+support+'</dd></div>' for k,v,support in metrics)+'</dl>'+old.group(2)+'</section><section class="case-next" id="next-steps" aria-label="Use the evidence">'+bridge+'</section><section class="panel evidence case-evidence" id="read-evidence">'
         text=text[:old.start()]+grid+text[old.end():]
         text=text.replace('<section class="panel source-panel">','<section class="panel source-panel case-source" id="source-record">',1)
         text=text.replace('<h2>Read the evidence</h2>','<span class="kicker">02 / Interpret carefully</span><h2>Read the evidence</h2>',1)
@@ -61,16 +62,20 @@ def enhance(dist,pre):
         text=text[:old.start()]+body+text[old.end():]
         bridge=re.search(r'<aside class="evidence-bridge">.*?</aside>',text,re.S)
         action=re.search(r'<aside class="practice-action">.*?</aside>',text,re.S)
+        if action and not bridge:
+            text=text.replace('<aside class="practice-action">','<aside class="practice-action" id="practice-decisions">',1)
+            text=text.replace('<a href="#screening">Screening guide</a>','<a href="#screening">Screening guide</a><a href="#practice-decisions">Related actions</a>',1)
         if bridge and action:
             b,a=bridge.group(),action.group()
             text=text.replace(b,'',1).replace(a,'<section class="practice-decision-grid" id="practice-decisions" aria-label="Decision tools">'+b+a+'</section>',1)
             text=text.replace('<a href="#screening">Screening guide</a>','<a href="#screening">Screening guide</a><a href="#practice-decisions">Decision tools</a>',1)
+        text=re.sub(r'(<div class="sectionHead" id="evidence"><h2>Related case records</h2>)<a[^>]*>.*?</a>',r'\g<1>',text,count=1,flags=re.S)
         text=text.replace('<p class="intro">These are leads from the published record titles, not independent engineering endorsements.</p><div class="cards">','<p class="intro evidence-caution">These are leads from the published record titles, not independent engineering endorsements.</p><div class="cards practice-related-grid">',1)
         p.write_text(text)
 
     listing=dist/'practices/index.html'
     text=listing.read_text()
-    text=text.replace('<main class="shell main practice-main" id="main">','<main class="shell main practice-main practice-index" id="main"><div class="practice-overview"><div><span class="kicker">Screening library</span><h2>Explore the field guides by system</h2><p>Start with the system you know, read the evidence needed, and compare the original assessment cases.</p></div><a class="btn light" href="'+pre+'workspace/#fit">Screen facility applicability →</a></div>',1)
+    text=text.replace('<main class="shell main practice-main" id="main">','<main class="shell main practice-main practice-index" id="main"><div class="practice-overview"><div><span class="kicker">Screening library</span><h2>Explore the field guides by system</h2><p>Start with the system you know, read the evidence needed, and compare the original assessment cases.</p></div></div>',1)
     listing.write_text(text)
 
     # Full archive records have stable hash anchors; add navigation to the
@@ -84,16 +89,17 @@ def enhance(dist,pre):
     for row in extra['rows']:
         ref=val(row,'id')
         slug=re.sub(r'[^a-z0-9-]+','-',ref.lower()).strip('-')[:140]
-        query=urlencode({'system':val(row,'system') or '', 'country':val(row,'country') or '', 'reference':ref})
-        by_bucket.setdefault(val(row,'bucket'),{})[slug]=pre+'workspace/?'+query+'#discover'
+        record={k:val(row,k) for k in ('equipmentTags','systemFamilies','system')}
+        plan=pre+'workspace/?'+urlencode({'reference':ref})+'#plan'
+        by_bucket.setdefault(val(row,'bucket'),{})[slug]=(plan,related_url(pre,record))
     for bucket,records in by_bucket.items():
         p=dist/'archive'/bucket/'index.html'
         text=p.read_text()
         text=text.replace('<main class="shell main narrow" id="main">','<main class="shell main narrow archive-main" id="main">',1)
         def add_link(match):
             slug,body=match.group(1),match.group(2)
-            url=records[slug]
-            return match.group(0)[:-10]+'<div class="archive-next"><a class="btn light" href="'+esc(url)+'">Compare similar cases →</a><span class="mini">Research lead only</span></div></article>'
+            plan,related=records[slug]
+            return match.group(0)[:-10]+'<div class="archive-next"><a class="btn" href="'+esc(plan)+'">Add to Action Plan →</a><a class="btn light" href="'+esc(related)+'">Find related actions →</a><span class="mini">Public reference only; your site values start blank.</span></div></article>'
         text,count=re.subn(r'<article class="panel archiveCase" tabindex="-1" id="([^"]+)">(.*?)</article>',add_link,text,flags=re.S)
         if count!=len(records):raise ValueError('Archive link count mismatch: '+bucket)
         p.write_text(text)

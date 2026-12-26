@@ -25,7 +25,7 @@ def markup(pre):
 <section id="plan" class="panel decision-section zp-section" aria-labelledby="zp-plan-heading">
  <p class="kicker">ACTION PLAN</p><h2 id="zp-plan-heading">Action Plan Manager</h2>
  <p>Collect candidate measures, attach evidence and preserve assumptions. Blank numerical values mean unknown, never zero. Monetary fields are nominal amounts in each measure's own currency. Add all attributable installation, labor and other upfront costs separately from equipment.</p>
- <p class="zp-privacy"><strong>Private to this browser:</strong> Drafts are not sent to any server. Add rows to this session, then choose <strong>Save on this device</strong> to keep them across visits. Avoid confidential identifiers on shared devices.</p>
+ <p class="zp-privacy"><strong>Private to this browser:</strong> Drafts are not sent to any server. Committed rows stay in this tab when you browse the library. Choose <strong>Save on this device</strong> to keep them across visits. Avoid confidential identifiers on shared devices.</p>
  <details class="zp-edit" id="zp-editor"><summary id="zp-edit-summary">Add a measure manually</summary>
  <form id="zp-form" class="zp-form">{inputs}<label class="zp-wide" for="zp-notes">Assumptions, evidence, next steps and owner<textarea id="zp-notes" name="notes" rows="3" maxlength="2000"></textarea></label>
  <label class="zp-check zp-wide"><input type="checkbox" name="overlapReview" id="zp-overlapReview"> I checked this measure against the other selected measures and confirmed non-overlapping reductions and costs.</label>

@@ -67,3 +67,5 @@ print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'ch
 # Data-product regression gate.
 import runpy
 runpy.run_path(str(Path(__file__).parent / "qa_taxonomy9.py"),run_name="__main__")
+
+runpy.run_path(str(Path(__file__).parent / "qa_product92.py"),run_name="__main__")

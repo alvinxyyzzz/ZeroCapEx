@@ -17,12 +17,32 @@
  if(width===1280){const track=pg.locator('.studio-track').first();const box=await track.boundingBox();await pg.locator('.studio-bar').first().dragTo(track,{targetPosition:{x:Math.round(box.width*.43),y:16}});a.equal(await pg.locator('.zr-schedule-line input').nth(0).inputValue(),'2028');await pg.getByRole('button',{name:'Move zk-private sample one year earlier'}).click();await pg.getByRole('button',{name:'Move zk-private sample one year earlier'}).click();}
  await pg.locator('#zr-useOnsite').check();for(const [k,v] of Object.entries({mwh:'1200',onsiteYear:'2027',onsiteMWh:'100',onsiteCapex:'1000',onsiteOpex:'20',onsiteTariff:'5',onsiteFactor:'.5'}))await pg.locator('#zr-'+k).fill(v);await pg.locator('#zr-onsiteReview').check();await pg.locator('#zr-onsiteFactorReview').check();a((await pg.locator('#zr-results tbody tr').nth(2).innerText()).includes('930'));await pg.locator('#zr-useOnsite').uncheck();
  a.equal(await pg.evaluate(()=>localStorage.getItem('zerocapex.roadmap.v1')),null);
+ await pg.goto(home+'actions/');await pg.goto(home+'workspace/#roadmap');await pg.waitForSelector('#roadmap:visible');
+ a.equal(await pg.locator('#zr-base').inputValue(),'2025');a.equal(await pg.locator('.zr-schedule-line input').nth(0).inputValue(),'2026');a.equal(await pg.locator('#zp-list .zp-row').count(),1);
+
  await pg.locator('#zr-metric').selectOption('market');for(const [k,v] of Object.entries({mwh:'1200',unmatched:'.5',contract:'.05',factorRef:'zk-private local factor',annualMWh:'100',premium:'2'}))await pg.locator('#zr-'+k).fill(v);
  await pg.locator('#zr-market').selectOption('Taiwan');await pg.locator('#zr-instrument').selectOption({index:1});await pg.locator('#zr-proof').check();a((await pg.locator('#zr-results tbody tr').nth(2).innerText()).includes('530'));
  a(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);
  await pg.getByRole('button',{name:'Save roadmap on this device'}).click();a((await pg.locator('.zr-actions').innerText()).includes('Roadmap and shortlist saved'));await pg.reload();await pg.waitForSelector('#roadmap:visible');a.equal(await pg.locator('.zr-schedule-line input').nth(0).inputValue(),'2026');a((await pg.locator('#zr-results tbody tr').nth(2).innerText()).includes('530'));
  pg.once('dialog',d=>d.accept());await pg.getByRole('button',{name:'Clear roadmap',exact:true}).click();a.equal(await pg.evaluate(()=>localStorage.getItem('zerocapex.roadmap.v1')),null);a.equal(await pg.locator('#zp-list .zp-row').count(),1);a.equal(await pg.locator('#zr-base').inputValue(),'');a.deepEqual(leak,[]);a.deepEqual(err,[]);await pg.close();
  console.log(width+'px: shortlist → schedule → dynamic curve → annual RE → explicit save/reload/clear; no site data requests or overflow. PASS');}
- const pickerPage=await b.newPage({viewport:{width:920,height:820}});await pickerPage.goto(home+'cases/in-cond-ca01/');await pickerPage.getByRole('link',{name:'Use this case in a roadmap'}).click();a.equal(new URL(pickerPage.url()).searchParams.get('reference'),'IN-COND-CA01');await pickerPage.locator('.zr-case-hit:visible').first().waitFor();a((await pickerPage.locator('.zr-case-hit').first().innerText()).includes('IN-COND-CA01'));await pickerPage.locator('.zr-case-hit').first().getByRole('button',{name:'Add research lead'}).click();a.equal(await pickerPage.locator('#zp-list .zp-row').count(),1);a(await pickerPage.locator('.zr-case-hit').first().getByRole('button',{name:'Shortlisted'}).isDisabled());await pickerPage.evaluate(()=>{location.hash='plan'});await pickerPage.locator('#plan:visible').waitFor();await pickerPage.getByRole('button',{name:'Edit',exact:true}).first().click();for(const id of ['energyKwh','emissionT','equipmentCapex','otherCapex'])a.equal(await pickerPage.locator('#zp-'+id).inputValue(),'');a((await pickerPage.locator('#zp-source').inputValue()).includes('cases/in-cond-ca01/'));await pickerPage.close();console.log('Exact facility case → roadmap → explicit shortlist; public evidence only, no copied site estimates: PASS');
+ const pickerPage=await b.newPage({viewport:{width:920,height:820}});
+ await pickerPage.goto(home+'cases/in-cond-ca01/');await pickerPage.getByRole('link',{name:'Add to Action Plan'}).click();
+ await pickerPage.locator('#zp-list .zp-row:visible').first().waitFor();a.equal(await pickerPage.locator('#zp-list .zp-row').count(),1);
+ await pickerPage.getByRole('button',{name:'Edit',exact:true}).first().click();
+ for(const id of ['energyKwh','emissionT','equipmentCapex','otherCapex'])a.equal(await pickerPage.locator('#zp-'+id).inputValue(),'');
+ a((await pickerPage.locator('#zp-source').inputValue()).includes('cases/in-cond-ca01/'));await pickerPage.locator('#zp-cancel').click();
+ const man=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),pack=JSON.parse(fs.readFileSync(path.join(root,man.assets['extra-search.json'].filename)));
+ const x=pack.rows[0],v=k=>{const y=x[pack.columns.indexOf(k)];return pack.dictionary[k]?pack.dictionary[k][y]:y;};
+ const id=v('id'),bucket=v('bucket'),slug=id.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,140);
+ await pickerPage.goto(home+'archive/'+bucket+'/#'+slug);
+ await pickerPage.locator('[id="'+slug+'"]').getByRole('link',{name:'Add to Action Plan'}).click();
+ await pickerPage.waitForFunction(()=>document.querySelectorAll('#zp-list .zp-row').length===2);
+ a.equal(await pickerPage.locator('#zp-list .zp-row').count(),2);
+ await pickerPage.reload();await pickerPage.waitForFunction(()=>document.querySelectorAll('#zp-list .zp-row').length===2);
+ a.equal(await pickerPage.locator('#zp-list .zp-row').count(),2);
+ await pickerPage.evaluate(()=>{location.hash='roadmap'});await pickerPage.locator('#roadmap:visible').waitFor();
+ a.equal(await pickerPage.locator('#zr-case-query').count(),0);
+ await pickerPage.close();console.log('Featured and archive evidence → shared plan → roadmap; exact origin links, no copied values or duplicate rows. PASS');
  const page=await b.newPage({javaScriptEnabled:false});await page.goto(home+'workspace/');a(await page.locator('#zr-controls').evaluate(n=>n.tagName==='FIELDSET'&&n.disabled===true&&n.matches(':disabled')));a.equal(await page.locator('#zr-controls input,#zr-controls button,#zr-controls select').count(),0);await page.close();
  }finally{if(b)await b.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1});
