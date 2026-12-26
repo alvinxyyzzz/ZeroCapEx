@@ -50,7 +50,7 @@
    const nav=document.querySelector('header nav[aria-label=Primary]');if(nav)for(const link of nav.querySelectorAll('a')){if(link.href.endsWith(research?'/actions/':'/workspace/'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
    snap('dw-task-index',({discover:'LIBRARY',fit:'LIBRARY',calculate:'02 / CALCULATORS',finance:'02 / CALCULATORS',plan:'01 / PLAN',scenario:'03 / MACC',roadmap:'04 / ROADMAP'})[id]);
    snap('dw-task-name',labels[id]);snap('dw-task-state',states[id]||'Not started');
-   if(opts.focus){const h=panes[index].querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+   if(opts.focus){const h=panes[index].querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});if(opts.deferFocus)requestAnimationFrame(()=>{if(current===index)h.focus({preventScroll:true});});}}
    if(typeof opts.restore==='number')window.scrollTo({top:opts.restore,behavior:'instant'});
    else if(opts.scroll)position();
    loading=false;info();
@@ -73,8 +73,8 @@
  },true);
  select.addEventListener('change',()=>go(ids.indexOf(select.value)));
  history.scrollRestoration='manual';
- window.addEventListener('popstate',e=>show(fromHash(),{focus:true,scroll:true,restore:e.state?.dwY}));
- window.addEventListener('hashchange',()=>{if(fromHash()!==current)show(fromHash(),{focus:true,scroll:true});});
+ window.addEventListener('popstate',e=>show(fromHash(),{focus:true,deferFocus:true,scroll:true,restore:e.state?.dwY}));
+ window.addEventListener('hashchange',()=>{if(fromHash()!==current)show(fromHash(),{focus:true,deferFocus:true,scroll:true});});
  let pending=false;
  const obs=new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;info()});}});
  for(const id of ['zc-case-results','zc-case-status','zc-fit-result','zc-eng-result','zc-fin-result','zp-list','zp-macc','zp-status','zr-results']){

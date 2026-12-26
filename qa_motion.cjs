@@ -154,7 +154,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await go('discover');assert.equal(await page.locator('#zc-match-practice').inputValue(),'air-leaks');
    assert(await page.locator('.zc-match-card').count()>0);
    await page.goBack();await page.waitForFunction(()=>location.hash==='#plan'&&!document.getElementById('plan').hidden);
-   await go('fit');assert.equal(await page.evaluate(()=>document.activeElement.id),'zc-fit-heading');
+   await go('fit');await page.waitForFunction(()=>document.activeElement.id==='zc-fit-heading');
    await page.locator('#zc-fit-measure').selectOption('AIR_LEAK');await page.locator('#zc-fit-check').click();
    assert((await page.locator('#zc-fit-result').innerText()).includes('before proceeding'));
    for(const k of ['present','signal','constraints','data','owner'])await page.locator('[name="zc-fit-'+k+'"][value="yes"]').check();
