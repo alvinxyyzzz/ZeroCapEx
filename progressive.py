@@ -2,7 +2,7 @@
 import html,re,json
 from pathlib import Path
 from urllib.parse import urlsplit
-from pixel_factory import panel,small_icon,intro_mark
+from pixel_factory import panel,small_icon,intro_mark,pixel_leak
 
 def split(dist,root,pre):
     D=Path(dist)
@@ -56,7 +56,7 @@ def split(dist,root,pre):
     <p class="home-eyebrow"><span aria-hidden="true"></span> Industrial decarbonization · Built for Asia Pacific</p>
     <h1 id="home-title">Cut carbon.<em>Not your budget.</em></h1>
     <p class="home-lede">Discover low- and limited-capital factory actions. See what other facilities have tried, screen the opportunity at your site, and build a reduction plan grounded in your own numbers.</p>
-    <div class="home-ctas"><a class="cta" href="{ep}actions/">Explore action plans <span aria-hidden="true">→</span></a><a class="home-text-link" href="{ep}workspace/#roadmap">Model a roadmap <span aria-hidden="true">↗</span></a></div>
+    <div class="home-ctas"><a class="cta" href="{ep}actions/">Explore action plans <span aria-hidden="true">→</span></a></div>
     <p class="hero-note">Free public research &amp; planning tools. No account required.</p>
    </div>
    {panel(ep)}
@@ -64,7 +64,7 @@ def split(dist,root,pre):
  </section>
  <section class="home-signal shell" aria-label="Library coverage"><div><strong>{count:,}</strong><span>published action records</span></div><div><strong>{country_count}</strong><span>source markets</span></div><div><strong>{manifest['counts']['practiceBriefs']}</strong><span>field guides</span></div><p>Most records are US assessments. Counts represent records, not distinct factories. <a href="{ep}sources/">Coverage &amp; source limits ↗</a></p></section>
  <section class="shell decision-story" aria-labelledby="story-title">
-  <div class="story-intro"><p class="home-kicker">PHASE 1 → PHASE 2 / THE PRODUCT</p><h2 id="story-title">From evidence<br><em>to execution.</em></h2><p>Three questions, one connected workflow. A source number is not your forecast.</p></div>
+  <div class="story-intro"><p class="home-kicker">THE PRODUCT / WORKFLOW</p><h2 id="story-title">From evidence<br><em>to execution.</em></h2><p>Three questions, one connected workflow. A source number is not your forecast.</p></div>
   <ol class="decision-thread">
     <li><div class="thread-top">{small_icon("find")}<span>01 / FIND</span></div><strong>What has worked elsewhere?</strong><p>Explore published cases by country, equipment and reported economics.</p><a href="{ep}actions/">Action library →</a></li>
     <li><div class="thread-top">{small_icon("screen")}<span>02 / SCREEN</span></div><strong>Could it work here?</strong><p>Identify the data, constraints and technical review your facility needs.</p><a href="{ep}practices/">Field guides →</a></li>
@@ -74,12 +74,7 @@ def split(dist,root,pre):
  <section class="shell feature-field"><div class="field-intro"><p class="home-kicker">02 / EVIDENCE IN THE WILD</p><h2>Small changes.<br>Real evidence.</h2><p>Every published number has a source and boundary. Start with a reported repair, not a promise of savings.</p></div>
    <article class="evidence-feature" aria-labelledby="sample-title">
     <div class="feature-meta"><span><i aria-hidden="true"></i> FROM THE FIELD</span><span>India · Food manufacturing</span></div>
-    <svg viewBox="0 0 540 133" role="img" aria-label="Schematic of a compressor supplying an air line with a leak. Illustration, not measurements.">
-     <defs><pattern id="dot6" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a8abff" opacity=".45"/></pattern></defs>
-     <rect width="540" height="133" fill="url(#dot6)"/>
-     <g fill="none" stroke="#d2d3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="66" width="86" height="37" rx="17"/><path d="M41 104v8m61-8v8M47 62v-9h36v10M56 51l-7-11 10-5 9 16m8-1 8-12 9 5-8 11M115 84h29v-41h73m23 0h88v45h131m-314-46v-6h68m29 1h92v45h126"/><circle cx="459" cy="85" r="7"/><path d="M239 35l-7 6 7 4-10 5"/></g>
-     <g fill="none" stroke="#ff9d70" stroke-width="2.3" stroke-linecap="round"><path d="m232 52-10 8m15-6-2 12m7-13 7 9"/><circle cx="234" cy="44" r="26" stroke-dasharray="3 6"/><path d="M260 43h26l18-20h63"/></g>
-     <g fill="#f4f0ea" font-family="system-ui,sans-serif" font-size="12" letter-spacing="1"><text x="373" y="26">AIR LOSS</text><text x="156" y="109" fill="#c7c9ff">COMPRESSED AIR LINE</text></g></svg>
+    {pixel_leak()}
     <h2 id="sample-title">A leak repair, not a replacement.</h2><p>A published factory audit put numbers on one repair option.</p>
     <dl class="feature-values"><div><dt>Estimated energy saved</dt><dd>{energy_value}<small> MWh/yr</small></dd></div><div><dt>Study investment</dt><dd><small>US$</small>{capital}</dd></div><div><dt>Simple payback</dt><dd>{pb}<small> months</small></dd></div></dl>
     <div class="feature-bottom"><span>2021 audit estimate · not verified savings</span><a href="{ep}cases/{item}/">Read the evidence ↗</a></div>
@@ -95,7 +90,7 @@ def split(dist,root,pre):
 </div>
 <button class="opening-skip" id="opening-skip" type="button" hidden>Skip intro <span aria-hidden="true">↗</span></button>
 '''
-    home_foot=foot.replace('</span></div></footer>','<button type="button" id="opening-replay" class="opening-replay" hidden>Replay intro</button></span></div></footer>')
+    home_foot=foot
     home_foot=re.sub(r'<a href="[^"]*releases/full-release.zip">Download data \(ZIP\)</a>','',home_foot,1)
     (D/'index.html').write_text(home+scene+home_foot+'<script defer src="'+pre+'intro.js"></script></body></html>')
     # Migrate old generated index/link targets without touching brand/canonical

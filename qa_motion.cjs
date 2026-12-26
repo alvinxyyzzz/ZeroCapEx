@@ -22,7 +22,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v8.0.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v8.1.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
@@ -40,14 +40,15 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.deepEqual(before,after,'Intro shifts layout');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(homeIndexReads,[],'Homepage does not load data indexes');
-   await page.getByRole('link',{name:'01 Compressed air'}).click();
+   if(name==='desktop'){await page.locator('.station-links [data-station=air]').hover();await page.waitForFunction(()=>{const n=document.querySelector('.pip-travel');return n&&new DOMMatrix(getComputedStyle(n).transform).m41<-20;});}
+   await page.getByRole('link',{name:/01 Air compressor/}).click();
    await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('q')==='compressed air');
    assert.equal(new URL(page.url()).searchParams.get('library'),'full');
    await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions));
    assert.equal(await page.locator('#q').inputValue(),'compressed air');
    await page.goBack();await page.locator('.hero-instrument').waitFor();
    assert.equal(new URL(page.url()).pathname,base);
-   if(!reduce){await page.getByRole('button',{name:'Replay intro'}).click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());}
+   assert.equal(await page.locator('#opening-replay').count(),0);if(!reduce){await page.locator('header .brand').click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());await page.reload();await page.waitForFunction(()=>document.documentElement.classList.contains('opening-active'));await page.locator('#opening-skip').click();}else{await page.locator('header .brand').click();assert(!await page.locator('#opening-skip').isVisible());}
    const cta=page.getByRole('link',{name:'Explore action plans'});
    await cta.click();
    assert.equal(new URL(page.url()).pathname,base+'actions/');
@@ -61,7 +62,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.locator('#q').fill('compressed air');await page.locator('#filters button[type=submit]').click();
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
    await page.goBack();assert.equal(new URL(page.url()).pathname,base);
-   assert(!await page.locator('#opening-skip').isVisible());
+   if(await page.locator('#opening-skip').isVisible())await page.locator('#opening-skip').click();
    await page.goForward();await page.waitForFunction(()=>document.querySelector('#q')?.value==='compressed air');
    await page.goto(host+base+'?q=compressed+air&library=full#main');
    await page.waitForURL(u=>u.origin===host&&u.pathname===base+'actions/');
@@ -73,31 +74,28 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),catalog=JSON.parse(fs.readFileSync(path.join(dir,manifest.assets['search-index.json'].filename))),cn=catalog.cases.filter(r=>r.country==='China'),hunan=cn.filter(r=>r.province==='Hunan');
    assert(cn.length>109&&hunan.length>0,'Expanded China and Hunan evidence exists');
    await page.goto(host+base+'actions/?country=China&province=Hunan');
-   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
-   assert.equal(await page.locator('#province').inputValue(),'Hunan');
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(cn.length));
+   assert.equal(await page.locator('#province,#geography').count(),0);
    assert.equal(await page.locator('#country').inputValue(),'China');
-   assert.equal(await page.locator('#cards article.card .result-meta').first().innerText().then(t=>t.includes('Hunan')),true);
+   assert.equal(new URL(page.url()).searchParams.get('province'),null);
    await page.locator('#country').selectOption('India');
-   assert.equal(await page.locator('#province').inputValue(),'');
-   assert(await page.locator('#province').isDisabled());
+   await page.waitForFunction(()=>document.querySelector('#count')?.textContent?.startsWith('21 matching'));
    await page.locator('#clear').click();
-   assert(!(await page.locator('#province').isDisabled()));
-   await page.locator('#province').selectOption('Hunan');
-   assert.equal(await page.locator('#country').inputValue(),'China');
-   assert.equal(new URL(page.url()).searchParams.get('province'),'Hunan');
    await page.goto(host+base+'?province=Hunan');
    await page.waitForURL(u=>u.pathname===base+'actions/');
-   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(cn.length));
+   assert.equal(new URL(page.url()).searchParams.get('province'),null);
    await page.goto(host+base+'sources/#china-provinces');
    assert.equal(await page.locator('#china-provinces>details').count(),31);
+   assert.equal(await page.locator('.source-country-grid a').count(),23);
    const detail=page.locator('#china-provinces>details').filter({has:page.locator('summary b',{hasText:/^Hunan$/})});
    await detail.locator('summary').click();
-   await detail.getByRole('link',{name:'Browse site evidence'}).click();
-   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(hunan.length));
-   const reported=hunan.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i<=500000;});
+   await detail.getByRole('link',{name:'Browse China cases'}).click();
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(cn.length));
+   const reported=cn.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i<=500000;});
    if(reported.length){await page.locator('.budget6 summary').click();await page.locator('#budget-currency').selectOption('CNY');await page.locator('#budget-limit').fill('500000');await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(reported.length));}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
-   console.log(name,'China province filter, count, legacy URL, audit links & native budget PASS');
+   console.log(name,'Country-level filters, preserved provenance, migrated legacy links & native budget PASS');
    if(name==='desktop'){
     await page.goto(host+base+'actions/?country=India');
     await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();
@@ -112,7 +110,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
     assert.equal(await page.locator('#zp-emissionT').inputValue(),'');
    }
 
-   await page.goto(host+base+'actions/');await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#geography').selectOption('Asia Pacific');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
+   await page.goto(host+base+'actions/');await page.locator('#advanced summary').click();await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#country').selectOption('Taiwan');await page.locator('#systemFamily').selectOption('Compressed air, gas & vacuum');assert.equal(new URL(page.url()).searchParams.get('systemFamily'),'Compressed air, gas & vacuum');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<stats.practiceBriefs);
    await page.locator('#practice-category').selectOption('air');
@@ -129,10 +127,16 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.goto(host+base+'cases/in-cond-ca01/');
    await page.getByRole('link',{name:'Compare similar cases'}).click();
    assert.equal(new URL(page.url()).pathname,base+'workspace/');
-   const go=async id=>{const link=page.locator('.dw-step[href="#'+id+'"]');if(await link.isVisible())await link.press('Enter');else await page.locator('#dw-task-select').selectOption(id);
+   const go=async id=>{
+     const sub=page.locator('.studio-subnav:visible a[href="#'+id+'"]');
+     if(await sub.count()&&await sub.first().isVisible())await sub.first().click();
+     else if(id==='discover'||id==='fit')await page.evaluate(i=>{location.hash=i},id);
+     else if(id==='finance'){const calc=page.locator('.dw-step[href="#calculate"]');if(await calc.isVisible())await calc.click();else await page.locator('#dw-task-select').selectOption('calculate');await page.locator('#calculator-tabs a[href="#finance"]').click();}
+     else {const link=page.locator('.dw-step[href="#'+id+'"]');if(await link.isVisible())await link.press('Enter');else await page.locator('#dw-task-select').selectOption(id);}
      await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id)&&!document.getElementById(id).hidden,id);
-     assert.equal(await page.locator('.dw-body>section:visible').count(),1);assert.equal(await page.locator('.dw-step[aria-current=step]').getAttribute('href'),'#'+id);assert(await page.locator('#'+id).isVisible());
+     assert.equal(await page.locator('.dw-body>section:visible').count(),1);if(id!=='discover'&&id!=='fit')assert.equal(await page.locator('.dw-step[aria-current=step]').getAttribute('href'),'#'+(id==='finance'?'calculate':id));assert(await page.locator('#'+id).isVisible());
    };
+   assert.equal(await page.locator('.dw-step').count(),4);
    assert.equal(await page.locator('.dw-body>section:visible').count(),1);
    assert(await page.locator('#discover').isVisible());
    assert((await page.locator('#dw-snap-energy').innerText()).includes('Not established'));
@@ -177,7 +181,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v8.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v8.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

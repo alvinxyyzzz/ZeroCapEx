@@ -3,10 +3,10 @@
  const body=document.querySelector('.dw-body'),rail=document.querySelector('.dw-steps');
  if(!body||!rail)return;
  const ids=['discover','fit','calculate','finance','plan','scenario','roadmap'], by=id=>document.getElementById(id);
- const panes=ids.map(by), links=ids.map(id=>rail.querySelector('[data-step="'+id+'"]'));
- if(panes.some(x=>!x)||links.some(x=>!x))return;
- const labels=links.map(x=>x.querySelector('strong').textContent), select=by('dw-task-select');
- const prev=by('dw-prev'),next=by('dw-next'),mobile=document.querySelector('.dw-mobile-nav');
+ const panes=ids.map(by), links=[...rail.querySelectorAll('[data-step]')];
+ if(panes.some(x=>!x)||links.length!==4)return;
+ const labels={discover:'Similar cases',fit:'Applicability',calculate:'Energy & carbon',finance:'Economics & OPEX',plan:'Action Plan',scenario:'MACC',roadmap:'Roadmap & scenarios'}, select=by('dw-task-select');
+ const mobile=document.querySelector('.dw-mobile-nav'),mainFor=id=>id==='finance'?'calculate':id;
  const states=Object.create(null);let current=0,loading=false;
  const snap=(id,val)=>{const n=by(id);if(n&&n.textContent!==val)n.textContent=val;};
  const value=(id,label)=>{const items=[...by(id)?.querySelectorAll('.metric')||[]];const row=items.find(x=>x.querySelector('small')?.textContent.startsWith(label));return row?.querySelector('b')?.textContent||'Not established';};
@@ -25,7 +25,7 @@
    states.plan=planCount?planCount+' '+(planCount===1?'draft':'drafts'):'Empty';
    states.roadmap=by('zr-results')?.dataset.state||'Needs inputs';
    states.scenario=by('zp-macc')?.querySelector('svg')?'Curve available':'Awaiting review';
-   for(let i=0;i<ids.length;i++){const n=links[i].querySelector('[data-state]'); n.textContent=states[ids[i]];}
+   for(const link of links){const n=link.querySelector('[data-state]');if(n)n.textContent=states[link.dataset.step]||'';}
    snap('dw-task-state',states[ids[current]]);
  }
  function offset(){
@@ -40,11 +40,16 @@
    if(index<0||index>=ids.length)return;
    current=index;loading=true;document.documentElement.dataset.studioMode=index<2?'research':'planning';
    panes.forEach((p,i)=>{p.hidden=i!==index;});
-   links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
-   select.value=ids[index];const title=by('dw-title');if(title)title.textContent=index<2?'Action Library · Research support.':'Decarbonization Planning Studio.';snap('dw-phase-label',index<2?'ZERO CAPEX · PHASE 1':'ZERO CAPEX · PHASE 2');snap('dw-phase-description',index<2?'Find comparable cases and screen evidence gaps. Add public research references into the shared plan without copying historical savings.':'One action plan, three connected tools. Quantify measures, prioritize investment, and design a defensible pathway with your own facility assumptions. Published cases are evidence leads, not verified site savings.');const nav=document.querySelector('header nav[aria-label=Primary]');if(nav)for(const link of nav.querySelectorAll('a')){if(link.href.endsWith(index<2?'/actions/':'/workspace/'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}snap('dw-task-index',({discover:'R1 / LIBRARY',fit:'R2 / LIBRARY',calculate:'01A / CALCULATOR',finance:'01B / CALCULATOR',plan:'00 / PLAN',scenario:'02 / MACC',roadmap:'03 / ROADMAP'})[ids[index]]);snap('dw-task-name',labels[index]);snap('dw-task-state',states[ids[index]]||'Not started');
-   prev.hidden=index===0;next.hidden=index===ids.length-1;
-   if(index>0){prev.href='#'+ids[index-1];prev.textContent='← '+labels[index-1];}
-   if(index<ids.length-1){next.href='#'+ids[index+1];next.textContent='Next · '+labels[index+1]+' →';}
+   const id=ids[index],main=mainFor(id),research=index<2,calculator=id==='calculate'||id==='finance';
+   links.forEach(a=>{if(a.dataset.step===main)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
+   select.value=research?'':main;mobile.hidden=research;
+   for(const [nav,shown] of [[by('calculator-tabs'),calculator],[by('research-tabs'),research]]){if(!nav)continue;nav.hidden=!shown;for(const a of nav.querySelectorAll('a')){if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
+   const title=by('dw-title');if(title)title.textContent=research?'Action Library research.':'Decarbonization planning.';
+   snap('dw-phase-label',research?'ACTION LIBRARY':'PLANNING STUDIO');
+   snap('dw-phase-description',research?'Find comparable cases and screen evidence gaps. Add public research references into your action plan without copying historical savings.':'Build a portfolio, calculate savings, compare investments and model your pathway. All tools use the same action plan and your own facility assumptions.');
+   const nav=document.querySelector('header nav[aria-label=Primary]');if(nav)for(const link of nav.querySelectorAll('a')){if(link.href.endsWith(research?'/actions/':'/workspace/'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+   snap('dw-task-index',({discover:'LIBRARY',fit:'LIBRARY',calculate:'02 / CALCULATORS',finance:'02 / CALCULATORS',plan:'01 / PLAN',scenario:'03 / MACC',roadmap:'04 / ROADMAP'})[id]);
+   snap('dw-task-name',labels[id]);snap('dw-task-state',states[id]||'Not started');
    if(opts.focus){const h=panes[index].querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
    if(typeof opts.restore==='number')window.scrollTo({top:opts.restore,behavior:'instant'});
    else if(opts.scroll)position();
@@ -59,7 +64,7 @@
    show(index,{focus:true,scroll:true});
  }
  document.documentElement.classList.add('dw-focused');
- mobile.hidden=false;document.querySelector('.dw-taskbar').hidden=false;document.querySelector('.dw-next').hidden=false;
+ mobile.hidden=false;document.querySelector('.dw-taskbar').hidden=false;
  document.addEventListener('click',e=>{
    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
    const a=e.target.closest?.('a[href]');if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self'))return;
@@ -76,10 +81,10 @@
    const n=by(id);if(n)obs.observe(n,{subtree:true,childList:true,characterData:true});
  }
  document.addEventListener('zc:add-measure',()=>{
-   const f=by('dw-feedback');f.hidden=false;f.textContent='Added to your action shortlist. Review its assumptions in Action shortlist.';
+   const f=by('dw-feedback');f.hidden=false;f.textContent='Added to your Action Plan. Review its assumptions before modeling.';
    requestAnimationFrame(info);
  });
- document.addEventListener('zc:upsert-measure',()=>{const f=by('dw-feedback');f.hidden=false;f.textContent='Action Plan Manager updated. MACC and Roadmap use the same row. Review overlaps before interpreting the portfolio.';requestAnimationFrame(info);});
+ document.addEventListener('zc:upsert-measure',()=>{const f=by('dw-feedback');f.hidden=false;f.textContent='Action Plan updated. MACC and Roadmap use the same row. Review overlaps before interpreting the portfolio.';requestAnimationFrame(info);});
  show(fromHash(),{scroll:false});
  // A direct bookmarked stage shouldn’t land on the previous, now hidden, stage.
  if(location.hash&&ids.includes(location.hash.slice(1)))requestAnimationFrame(()=>position());

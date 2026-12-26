@@ -43,9 +43,9 @@ def small_icon(kind):
 
 def panel(pre):
     links=[]
-    for num,slug,label,query in [('01','air','Compressed air','compressed air'),('02','heat','Boilers & steam','steam'),('03','light','Lighting','lighting')]:
+    for num,slug,label,query in [('01','air','Air compressor','compressed air'),('02','heat','Boiler & steam','steam'),('03','light','Lighting','lighting')]:
         url=escape(pre+'actions/?'+urlencode({'q':query,'library':'full'}),quote=True)
-        links.append(f'<a class="pixel-station-link" data-station="{slug}" href="{url}"><span class="station-number">{num}</span><span>{escape(label)}</span><span aria-hidden="true">↗</span></a>')
+        links.append(f'<a class="pixel-station-link" data-station="{slug}" href="{url}" aria-label="{num} {escape(label)}'+(' · Compressed air system' if slug=='air' else '')+f'"><span class="station-number">{num}</span><span>{escape(label)}</span><span aria-hidden="true">↗</span></a>')
     return '''<figure class="hero-instrument pixel-console" aria-label="Explore the pixel factory floor">
  <div class="instrument-top"><span><i aria-hidden="true"></i> ZERO / FACTORY ATLAS</span><span class="console-status">FIELD MODE <b>●</b></span></div>
  <svg class="factory-art" viewBox="0 0 192 112" role="img" aria-label="Original pixel-art factory with compressor station, boiler station, lighting station and a tiny maintenance robot. The illustration is conceptual, not measured data." shape-rendering="crispEdges">
@@ -109,8 +109,8 @@ def panel(pre):
  <g fill="none" stroke="#ff925f" stroke-width="2"><path class="signal-line" d="M18 87H174"/></g>
  <g fill="#ffcf70"><rect class="pulse-pixel" x="34" y="85" width="4" height="4"/><rect class="pulse-pixel pulse-2" x="91" y="85" width="4" height="4"/><rect class="pulse-pixel pulse-3" x="150" y="85" width="4" height="4"/></g>
  <!-- A tiny field guide, not an AI agent: no data or chat is collected. -->
- '''+sprite(BOT,79,79,1.2,'floor-bot')+'''
- <g fill="#171a39"><path d="M105 80H126V90H110V93H107V90H105Z"/></g><g fill="#fff3d9"><rect x="108" y="82" width="15" height="6"/><rect x="111" y="84" width="2" height="2" fill="#171a39"/><rect x="115" y="84" width="2" height="2" fill="#171a39"/><rect x="119" y="84" width="2" height="2" fill="#171a39"/></g>
+ <g class="pip-travel">'''+sprite(BOT,79,79,1.2,'floor-bot')+'''
+ <g fill="#171a39"><path d="M105 80H126V90H110V93H107V90H105Z"/></g><g fill="#fff3d9"><rect x="108" y="82" width="15" height="6"/><rect x="111" y="84" width="2" height="2" fill="#171a39"/><rect x="115" y="84" width="2" height="2" fill="#171a39"/><rect x="119" y="84" width="2" height="2" fill="#171a39"/></g></g>
  <g fill="#a7aef4"><rect x="8" y="104" width="14" height="2"/><rect x="24" y="104" width="2" height="2"/><rect x="166" y="104" width="18" height="2"/></g>
  </svg>
  <div class="station-board"><p><b>Choose an equipment station</b><span>Open real case records</span></p><nav class="station-links" aria-label="Explore factory equipment">'''+''.join(links)+'''</nav></div>
@@ -119,3 +119,17 @@ def panel(pre):
 
 def intro_mark():
     return '<svg viewBox="0 0 18 18" width="148" height="148" aria-hidden="true" shape-rendering="crispEdges">'+sprite(BOT,2,0,1,'opening-bolt')+'</svg>'
+
+
+def pixel_leak():
+    return """<svg class="pixel-evidence-art" viewBox="0 0 192 52" shape-rendering="crispEdges" role="img" aria-label="Illustrative pixel air compressor and compressed-air distribution pipe with a leak; not a measured diagram.">
+    <defs><pattern id="leak-grid" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#252d7e"/><path d="M8 0H0V8" fill="none" stroke="#414b9c" stroke-width=".5"/></pattern></defs>
+    <rect width="192" height="52" fill="url(#leak-grid)"/>
+    <rect x="4" y="43" width="184" height="3" fill="#7482d6"/><rect x="4" y="46" width="184" height="3" fill="#141936"/>
+    <g><path d="M10 38V24H13V20H42V24H46V38H42V42H13V38Z" fill="#141936"/><path d="M13 26H16V23H39V26H43V36H39V39H16V36H13Z" fill="#73d9d7"/><rect x="17" y="25" width="23" height="2" fill="#c5f6e7"/><rect x="18" y="39" width="4" height="4" fill="#141936"/><rect x="34" y="39" width="4" height="4" fill="#141936"/><rect x="20" y="12" width="15" height="9" fill="#141936"/><rect x="22" y="14" width="11" height="5" fill="#ff7950"/><path d="M25 14V19M29 14V19" stroke="#ffca9b"/></g>
+    <path d="M45 28H55V13H88V17H97V13H150V30H178" fill="none" stroke="#141936" stroke-width="5"/>
+    <path d="M45 28H55V13H88V17H97V13H150V30H178" fill="none" stroke="#b8c2ff" stroke-width="3"/>
+    <path d="M90 15H95V20H90Z" fill="#ff7950"/><g fill="#ffcf70"><rect x="90" y="22" width="3" height="3"/><rect x="94" y="25" width="2" height="2"/><rect x="86" y="27" width="2" height="2"/><rect x="95" y="30" width="3" height="3"/></g>
+    <rect x="76" y="6" width="32" height="31" fill="none" stroke="#ffcf70" stroke-dasharray="3 2" stroke-width="1"/>
+    <path d="M108 10H126V5H143" fill="none" stroke="#ff7950" stroke-width="1"/>
+    <g fill="#fff3d9" font-size="5" font-family="ui-monospace,monospace"><text x="145" y="7">AIR LEAK</text><text x="10" y="8">AIR COMPRESSOR</text><text x="111" y="40">DISTRIBUTION LINE</text></g></svg>"""

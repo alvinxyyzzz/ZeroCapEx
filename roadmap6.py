@@ -1,6 +1,6 @@
 """Static scaffold for a local-only multi-year portfolio. No data-entry forms submit."""
 def markup():
-    return '''<section id="roadmap" class="zp-block zr-unit" aria-labelledby="zr-title"><p class="kicker">03 / Roadmap &amp; scenario studio</p><h2 id="zr-title">Roadmap &amp; scenarios</h2><p>Put your shortlist on a timeline. See when savings arrive, what each year costs and how far the portfolio is from your target.</p>
+    return '''<section id="roadmap" class="zp-block zr-unit" aria-labelledby="zr-title"><p class="kicker">ROADMAP / SCENARIOS</p><h2 id="zr-title">Roadmap &amp; scenarios</h2><p>Put your shortlist on a timeline. See when savings arrive, what each year costs and how far the portfolio is from your target.</p>
 <div class="zr-note">Screening model, not a savings guarantee. Site inputs stay in this tab unless you explicitly save them on this device.</div>
 <fieldset id="zr-controls" disabled><legend class="kicker">Scenario builder</legend><div id="zr-app"></div></fieldset>
 <div id="zr-results" role="region" aria-label="Roadmap results"></div>

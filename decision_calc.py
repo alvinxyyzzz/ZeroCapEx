@@ -2,7 +2,7 @@
 def markup(pre):
     return '''
 <section class="decision-panel calc-panel" id="calculate" aria-labelledby="engineering-title">
- <div class="kicker">01A / Calculator Hub</div><h2 id="engineering-title">Energy &amp; carbon calculator</h2>
+ <div class="kicker">CALCULATORS / ENERGY &amp; CARBON</div><h2 id="engineering-title">Energy &amp; carbon calculator</h2>
  <p>Compare annual electricity or fuel/thermal energy across the same equipment boundary and equivalent service or production. Enter your own measured values or scenario assumptions; historical case savings are not site predictions.</p>
  <form id="zc-calc-form" class="calc-form" novalidate>
  <label>Evidence mode<select id="zc-evidence-mode"><option value="quick">Quick screening · user estimates</option><option value="engineering">Engineering assessment · documented inputs</option></select></label><p class="small-note">Both use transparent equations. Quick estimates are assumptions, not verified values; use documented comparable inputs for an engineering assessment.</p><label>Screening method<select id="zc-method"><option value="energy">Annual metered or scenario electricity</option><option value="lighting">Lighting operating-hours scenario</option><option value="air">Compressed-air electricity scenario</option><option value="thermal">Fuel / steam / thermal energy comparison</option></select></label>
@@ -27,7 +27,7 @@ def markup(pre):
  </form><div id="zc-eng-result" role="status" aria-live="polite" class="calc-metrics"></div>
 </section>
 <section class="decision-panel calc-panel" id="finance" aria-labelledby="finance-title">
- <div class="kicker">01B / Calculator Hub</div><h2 id="finance-title">Economics, OPEX &amp; payback</h2>
+ <div class="kicker">CALCULATORS / ECONOMICS</div><h2 id="finance-title">Economics, OPEX &amp; payback</h2>
  <p>Enter your costs and other benefits in the chosen currency. Use explicit zero only when known to be zero. Blank means unknown.</p>
  <form id="zc-finance-form" class="calc-form" novalidate><div class="calc-grid">
  <label>Equipment CAPEX<input id="zc-equipment" type="number" min="0" step="any" placeholder="Unknown"></label>

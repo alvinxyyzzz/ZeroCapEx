@@ -23,7 +23,7 @@ def markup(pre):
         inputs+=f'<label for="zp-{key}">{label}<input id="zp-{key}" name="{key}" type="{kind}" placeholder="{placeholder}"{extra}></label>'
     return f"""
 <section id="plan" class="panel decision-section zp-section" aria-labelledby="zp-plan-heading">
- <p class="kicker">05 / Action plan</p><h2 id="zp-plan-heading">Action Plan Manager</h2>
+ <p class="kicker">ACTION PLAN</p><h2 id="zp-plan-heading">Action Plan Manager</h2>
  <p>Collect candidate measures, attach evidence and preserve assumptions. Blank numerical values mean unknown, never zero. Monetary fields are nominal amounts in each measure's own currency. Add all attributable installation, labor and other upfront costs separately from equipment.</p>
  <p class="zp-privacy"><strong>Private to this browser:</strong> Drafts are not sent to any server. Add rows to this session, then choose <strong>Save on this device</strong> to keep them across visits. Avoid confidential identifiers on shared devices.</p>
  <details class="zp-edit" id="zp-editor"><summary id="zp-edit-summary">Add a measure manually</summary>
@@ -35,7 +35,7 @@ def markup(pre):
  <noscript>Enable JavaScript to build a local plan or use the scenario calculator.</noscript>
 </section>
 <section id="scenario" class="panel decision-section zp-section" aria-labelledby="zp-scenario-heading">
- <p class="kicker">06 / Compare scenarios</p><h2 id="zp-scenario-heading">MACC &amp; investment efficiency</h2>
+ <p class="kicker">MACC / INVESTMENT</p><h2 id="zp-scenario-heading">MACC &amp; investment efficiency</h2>
  <p>Compare the shared action portfolio on annualized cost, lifetime carbon return, payback and upfront budget. These are screening scenarios using your assumptions, not independently measured savings or investment advice.</p>
  <div class="zp-scenario-settings"><label for="zp-scenario-currency">Scenario currency (no FX conversion)<input id="zp-scenario-currency" maxlength="3" pattern="[A-Za-z]{{3}}" value="USD"></label><label for="zp-discount">Annual discount rate (%)<input id="zp-discount" type="number" min="0" max="100" step="any" value="0"></label></div>
  <details><summary>Calculation method and inclusion rules</summary><p>Annualized cost = all upfront costs × capital recovery factor + additional annual recurring cost − gross annual benefit. Capital recovery factor = r / [1 − (1+r)<sup>−n</sup>], or 1/n at 0% discount (undiscounted). All costs, benefits and reductions are assumed constant over the measure life (n years); inflation, grants, tax, salvage value and lifetime variation are not modeled. MACC = annualized cost / annual emissions reduction in tCO₂e.</p><p>Only selected measures with a positive annual emissions reduction, complete cost/life inputs, matching currency, and explicit non-overlap review contribute. Shared dependency/overlap groups with multiple selected rows are held until you select only one alternative; for genuinely disjoint effects, document the reconciliation and revise the group. Review every selection whenever assumptions change.</p></details>

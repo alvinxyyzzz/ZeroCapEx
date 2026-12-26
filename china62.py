@@ -11,11 +11,11 @@ def explicit_province(r,legacy=None):
 def province_panel(d,pre):
     c=Counter(explicit_province(r,d.get('legacyProvinceEvidence')) for r in d['cases'] if r['country']=='China')
     out='<section class="panel" id="china-provinces"><p class="kicker">Mainland China · provincial search audit</p><h2>Which provincial-level jurisdictions did we review?</h2><p>All 31 provincial-level mainland jurisdictions are listed. A reviewed province is not a census or guarantee of full data. Costs and savings absent from individual source records remain unknown. We use published physical-site evidence; corporate names and headquarters alone do not establish location. Earlier records without confirmed location remain under Not established.</p>'
-    out+='<p><b>'+str(sum(c.values()))+' China records</b> · '+str(sum(1 for p in PROVINCES if c[p]))+' jurisdictions with admitted evidence · <a href="'+pre+'actions/?country=China&amp;province=Not+established">'+str(c['Not established'])+' without established province</a>.</p>'
+    out+='<p><b>'+str(sum(c.values()))+' China records</b> · '+str(sum(1 for p in PROVINCES if c[p]))+' jurisdictions with admitted evidence · '+str(c['Not established'])+' without established province.</p>'
     for a in sorted(d['provinceReview'],key=lambda x:x['province']):
-        p=a['province']; link=pre+'actions/?'+escape(urlencode({'country':'China','province':p}),quote=True)
+        p=a['province']; link=pre+'actions/?'+escape(urlencode({'country':'China'}),quote=True)
         sources=a.get('sources',[]); included=set(a.get('includedIds',[])); notes=a.get('notes') or ''
-        out+='<details><summary><b>'+escape(p)+'</b> — '+str(c[p])+' records · '+str(len(included))+' newly admitted</summary><p><a href="'+link+'">Browse site evidence ↗</a></p>'
+        out+='<details><summary><b>'+escape(p)+'</b> — '+str(c[p])+' records · '+str(len(included))+' newly admitted</summary><p><a href="'+link+'">Browse China cases ↗</a></p>'
         q=a.get('queries') or []
         if q:out+='<p><b>Searches:</b> '+escape(' · '.join(map(str,q)))+'</p>'
         if notes:out+='<p>'+escape(str(notes))+'</p>'
