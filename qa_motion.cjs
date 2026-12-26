@@ -18,11 +18,11 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   const host='http://127.0.0.1:'+srv.address().port;
   const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
-   const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
+   const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];const showFilters=async()=>{const t=page.locator('#filter-toggle');if(await t.isVisible()&&await t.getAttribute('aria-expanded')==='false')await t.click();};
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.2.1');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.3.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
@@ -42,10 +42,10 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.deepEqual(homeIndexReads,[],'Homepage does not load data indexes');
    if(name==='desktop'){await page.locator('.station-links [data-station=air]').hover();await page.waitForFunction(()=>{const n=document.querySelector('.pip-travel');return n&&new DOMMatrix(getComputedStyle(n).transform).m41<-20;});}
    await page.getByRole('link',{name:/01 Air compressor/}).click();
-   await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('q')==='compressed air');
+   await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('equipmentTag')==='Air compressor');
    await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
    assert.equal(new URL(page.url()).searchParams.get('library'),null);
-   assert.equal(await page.locator('#q').inputValue(),'compressed air');
+   assert.equal(await page.locator('#equipmentTag').inputValue(),'Air compressor');
    await page.goBack();await page.locator('.hero-instrument').waitFor();
    assert.equal(new URL(page.url()).pathname,base);
    assert.equal(await page.locator('#opening-replay').count(),0);if(!reduce){await page.locator('header .brand').click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());await page.reload();await page.waitForFunction(()=>document.documentElement.classList.contains('opening-active'));await page.locator('#opening-skip').click();}else{await page.locator('header .brand').click();assert(!await page.locator('#opening-skip').isVisible());}
@@ -55,7 +55,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.locator('.coverage-desk,.scopeChoice,.budget6,#scopeToggle,#budget-limit').count(),0);
    await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.includes(n),fmt(stats.fullActions));
-   assert.equal(await page.locator('#opening-skip').count(),0);
+   assert.equal(await page.locator('#opening-skip').count(),0);assert.equal(await page.locator('.dashboard').count(),0);if(w>900)assert((await page.locator('#count').boundingBox()).y<h);else assert.equal(await page.locator('#filter-toggle').getAttribute('aria-expanded'),'false');
    await page.locator('#q').fill('compressed air');await page.locator('#filters button[type=submit]').click();
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
    await page.goBack();assert.equal(new URL(page.url()).pathname,base);
@@ -88,7 +88,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.locator('#province,#geography').count(),0);
    assert.equal(await page.locator('#country').inputValue(),'China');
    assert.equal(new URL(page.url()).searchParams.get('province'),null);
-   await page.locator('#country').selectOption('India');
+   await showFilters();await page.locator('#country').selectOption('India');
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(manifest.fullCoverage.India));
    await page.locator('#clear').click();
    await page.goto(host+base+'?province=Hunan');
@@ -103,13 +103,13 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await detail.getByRole('link',{name:'Browse China cases'}).click();
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(cn.length));
    const reported=cn.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i>5000&&i<=50000;});
-   await page.locator('#cap-currency').selectOption('CNY');await page.locator('#cap').selectOption('mid');
+   await showFilters();await page.locator('#cap-currency').selectOption('CNY');await page.locator('#cap').selectOption('mid');
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(reported.length));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
    console.log(name,'Country-level filters, preserved provenance, migrated legacy links & native investment range PASS');
    if(name==='desktop'){
     await page.goto(host+base+'actions/?country=India');
-    await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();
+    await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();const selectedId=await page.locator('.lead-button').first().getAttribute('data-lead');await page.locator('#cards h3 a').first().click();await page.goto(host+base+'actions/?country=India');await page.waitForFunction(()=>document.querySelector('#filters')?.dataset.libraryReady);assert.equal(await page.locator('[data-lead="'+selectedId+'"]').getAttribute('aria-pressed'),'true');
     await page.getByRole('button',{name:'Add to Action Plan'}).click();
     await page.waitForFunction(()=>document.querySelectorAll('.zp-row').length===1);
     assert.equal(new URL(page.url()).pathname,base+'workspace/');
@@ -125,7 +125,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.goto(host+base+'actions/?library=full');
    await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
    assert.equal(await page.locator('#sector,#system,#energy,#stage').count(),0);
-   await page.locator('#industryGroup').selectOption('Electronics & electrical equipment');
+   await showFilters();await page.locator('#industryGroup').selectOption('Electronics & electrical equipment');
    await page.locator('#systemFamily').selectOption('Cooling & refrigeration');
    await page.locator('#equipmentTag').selectOption('Chiller');
    await page.locator('#pay').selectOption('5to10');
@@ -138,7 +138,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.locator('#equipmentTag').selectOption('Chiller');
    assert((await page.locator('#count').innerText()).match(/^[1-9]/));
    assert((await page.locator('#cards h3').allTextContents()).every(t=>!/[\u3400-\u9fff]/.test(t)));
-   await page.goto(host+base+'actions/');await page.locator('#advanced summary').click();await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#country').selectOption('Taiwan');await page.locator('#systemFamily').selectOption('Compressed air, gas & vacuum');assert.equal(new URL(page.url()).searchParams.get('systemFamily'),'Compressed air, gas & vacuum');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
+   await page.goto(host+base+'actions/');await page.waitForFunction(()=>document.querySelector('#filters')?.dataset.libraryReady);await showFilters();await page.locator('#advanced summary').click();await page.locator('#lens').selectOption('operational');assert(new URL(page.url()).searchParams.get('lens')==='operational');await page.locator('#country').selectOption('Taiwan');await page.locator('#systemFamily').selectOption('Compressed air, gas & vacuum');assert.equal(new URL(page.url()).searchParams.get('systemFamily'),'Compressed air, gas & vacuum');await page.getByRole('link',{name:'Field guides',exact:true}).click();assert.equal(new URL(page.url()).searchParams.get('v'),null);
    const q=page.locator('#practice-query'); await q.fill('leak');
    assert(await page.locator('.practice-card:visible').count()>0&&await page.locator('.practice-card:visible').count()<stats.practiceBriefs);
    await page.locator('#practice-category').selectOption('air');
@@ -223,7 +223,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v9.2.1 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v9.3.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

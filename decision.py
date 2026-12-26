@@ -27,6 +27,7 @@ def create(pre,root,shell,assets):
     # after attaching its required event handlers.
     body=re.sub(r'<form\b([^>]*)>',r'<form method="dialog"\1><fieldset class="zc-inert" data-zc-gate disabled>',body)
     body=body.replace('</form>','</fieldset></form>')
+    body=re.sub(r'<section\b[^>]*\bid="(?:discover|fit|calculate|finance|scenario|roadmap)"[^>]*>',lambda m:m.group(0)[:-1]+' hidden>',body)
     body='<noscript><p class="dw-notice">Interactive decision forms are disabled until JavaScript is available. No entries can be submitted without it.</p></noscript>'+body
     p=shell('Decarbonization Planning Studio','Free public beta for industrial energy scenario screening and planning.','workspace/',body)
     p=p.replace('<main class="shell main narrow" id="main">','<main class="shell main decision-main" id="main">',1)

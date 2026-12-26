@@ -87,3 +87,43 @@ html[data-studio-mode=research] .dw-frame{display:grid;grid-template-columns:min
 .action-view .dashboard{grid-template-columns:minmax(0,1fr)}
 .action-view .stats{width:100%}
 .action-view [aria-busy="true"] .results{opacity:.8}
+
+/* v9.3 functional polish: show the work immediately, preserve the pixel palette. */
+.action-view .library-mobile-bar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.action-view .library-mobile-bar .btn{min-height:42px;font-size:.83rem}
+.action-view .filter-panel .fields label{font-size:.84rem;line-height:1.35}
+.action-view .filter-panel select{font-size:.86rem}
+.action-view .filter-panel .filter-intro{font-size:.78rem;line-height:1.45}
+.action-view .filter-panel .filter-tier-title>small{font-size:.76rem}
+.action-view .results .card h3 a{text-decoration:underline;text-decoration-color:#bcbde8;text-underline-offset:3px}
+.action-view .results .sparse-evidence{font-size:.82rem;color:#65677b;line-height:1.45;margin:0 0 8px}
+.action-view .filter-panel.filters-collapsed{display:none}
+.action-view .result-head{align-items:flex-start}
+.action-view .results .lead-button{min-height:44px}
+.hero.detail .shell{max-width:1120px}
+.decision-main .dw-body .panel,.decision-main .dw-body .zc-calc-panel,.decision-main .dw-body .metric{border-radius:5px}
+.decision-main .dw-step-copy small,.decision-main .dw-snap-note,.decision-main .dw-step-status{font-size:.76rem;line-height:1.45}
+@media(min-width:901px){
+  .action-view .workspace-grid{grid-template-columns:minmax(236px,270px) minmax(0,1fr);align-items:start;gap:20px}
+  .action-view .filter-panel .primary-fields,.action-view .filter-panel .finance-fields,.action-view .filter-panel details .fields{grid-template-columns:1fr;gap:8px}
+  .action-view .filter-panel .filter-tier-title{grid-template-columns:23px minmax(0,1fr);gap:4px 6px}
+  .action-view .library-mobile-bar{display:none}
+  .action-view .results .card,.action-view .column-key{grid-template-columns:minmax(0,1.45fr) minmax(0,.90fr) minmax(0,1.10fr);gap:12px}
+}
+@media(min-width:901px) and (max-width:1100px){
+ .action-view .workspace-grid{grid-template-columns:minmax(210px,230px) minmax(0,1fr)}
+ .action-view .results .card,.action-view .column-key{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr);gap:8px}
+ .action-view .results .card{padding:12px}
+}
+@media(max-width:900px){
+ .action-view .library-mobile-bar{justify-content:space-between}
+ .action-view .library-mobile-bar #filter-toggle{flex:1}
+ .action-view .library-mobile-bar #jump-results{flex:1;justify-content:center}
+ .action-view .result-head{gap:10px}
+}
+@media(max-width:760px){
+ .action-view .results .card .r-cell+.r-cell{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
+ .action-view .filter-panel select{font-size:.88rem}
+}
+.source-summary{display:flex;gap:12px 20px;align-items:baseline;flex-wrap:wrap;padding:14px;margin:12px 0 16px;background:#efedf9;border-left:3px solid #343bc3;color:#33385b}
+.source-summary b{font-size:1.12rem;font-variant-numeric:tabular-nums;white-space:nowrap}.source-summary span{flex:1 1 230px;font-size:.88rem;line-height:1.45}

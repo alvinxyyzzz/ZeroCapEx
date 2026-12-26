@@ -43,9 +43,9 @@ def small_icon(kind):
 
 def panel(pre):
     links=[]
-    for num,slug,label,query in [('01','air','Air compressor','compressed air'),('02','heat','Boiler & steam','steam'),('03','light','Lighting','lighting')]:
-        url=escape(pre+'actions/?'+urlencode({'q':query,'library':'full'}),quote=True)
-        links.append(f'<a class="pixel-station-link" data-station="{slug}" href="{url}" aria-label="{num} {escape(label)}'+(' · Compressed air system' if slug=='air' else '')+f'"><span class="station-number">{num}</span><span>{escape(label)}</span><span aria-hidden="true">↗</span></a>')
+    for num,slug,label,query in [('01','air','Air compressor',{'equipmentTag':'Air compressor'}),('02','heat','Boiler & steam',{'systemFamily':'Boilers, steam & condensate'}),('03','light','Lighting',{'systemFamily':'Lighting'})]:
+        url=escape(pre+'actions/?'+urlencode(query),quote=True)
+        links.append(f'<a class="pixel-station-link" data-station="{slug}" href="{url}" aria-label="{num} {escape(label)}'+(' · Equipment' if slug=='air' else '')+f'"><span class="station-number">{num}</span><span>{escape(label)}</span><span aria-hidden="true">↗</span></a>')
     return '''<figure class="hero-instrument pixel-console" aria-label="Explore the pixel factory floor">
  <div class="instrument-top"><span><i aria-hidden="true"></i> ZERO / FACTORY ATLAS</span><span class="console-status">FIELD MODE <b>●</b></span></div>
  <svg class="factory-art" viewBox="0 0 192 112" role="img" aria-label="Original pixel-art factory with compressor station, boiler station, lighting station and a tiny maintenance robot. The illustration is conceptual, not measured data." shape-rendering="crispEdges">

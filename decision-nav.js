@@ -11,7 +11,7 @@
  const snap=(id,val)=>{const n=by(id);if(n&&n.textContent!==val)n.textContent=val;};
  const value=(id,label)=>{const items=[...by(id)?.querySelectorAll('.metric')||[]];const row=items.find(x=>x.querySelector('small')?.textContent.startsWith(label));return row?.querySelector('b')?.textContent||'Not established';};
  function info(){
-   const energy=value('zc-eng-result','Electricity reduction'), carbon=value('zc-eng-result','Estimated emissions reduction'), pay=value('zc-fin-result','Simple payback');
+   const energy=by('zc-method')?.value==='thermal'?value('zc-eng-result','Thermal reduction'):value('zc-eng-result','Electricity reduction'), carbon=value('zc-eng-result','Estimated emissions reduction'), pay=value('zc-fin-result','Simple payback');
    snap('dw-snap-energy',energy);snap('dw-snap-carbon',carbon);snap('dw-snap-pay',pay);
    const planCount=document.querySelectorAll('#zp-list .zp-row').length; snap('dw-snap-plan',planCount+' '+(planCount===1?'action':'actions'));
    const planStatus=by('zp-status')?.textContent||'';

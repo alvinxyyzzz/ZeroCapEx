@@ -17,6 +17,11 @@ def enhance(dist,root,pre,cc):
     p=D/'actions/index.html';t=p.read_text();start=t.index('<div class="explore-heading">');end=t.index('<div class="dashboard">',start)
     title='<div class="explore-heading"><div><p class="kicker">Industrial measures · Published evidence</p><h1 id="explorer-title">Action Library</h1></div><p>See what a real plant planned, assessed or reported. Switch to field guides for how to screen a measure at your own site.</p></div>'
     t=t[:start]+title+rail('cases')+t[end:]
+    # Operational page: one count in the results, not a second landing-page dashboard.
+    t=re.sub(r'<div class="dashboard">.*?</div></div></div>',lambda m:'<span id="library-total" data-total="'+str(sum(cc.values()))+'" hidden></span>',t,count=1,flags=re.S)
+    t=re.sub(r'<p class="coverage">.*?</p>','',t,count=1,flags=re.S)
+    t=t.replace('<div class="workspace-grid">','<div class="library-mobile-bar"><button type="button" class="btn light" id="filter-toggle" aria-expanded="true" aria-controls="library-filters" hidden>Filters</button><a href="#result-title" class="btn light" id="jump-results">See results ↓</a></div><div class="workspace-grid">',1)
+    t=t.replace('<aside class="filter-panel" aria-label="Search filters">','<aside class="filter-panel" id="library-filters" aria-label="Search filters">',1)
     # Browser search covers plant identifiers and original titles; no private contact fields.
     t=t.replace('Search the action library','Search by measure or facility')
     currencies=sorted({(r.get('investment') or {}).get('currency') if isinstance(r.get('investment'),dict) else r.get('currency') for r in cat['cases'] if r.get('investment') is not None}-{None})
@@ -26,10 +31,10 @@ def enhance(dist,root,pre,cc):
     financial=[('cap','Reported investment'),('pay','Simple payback')]
     deep_fields=[('recordType','Record specificity'),('evidenceClass','Evidence type'),('lens','Implementation approach (title-based)'),('amount','Annual electricity saving'),('carbon','Reported GHG quantity'),('benefit','Annual financial benefit')]
     curr='<label>Investment currency<select id="cap-currency">'+''.join('<option'+(' selected' if c=='USD' else '')+'>'+escape(c)+'</option>' for c in currencies)+'</select></label>'
-    t=re.sub(r'<div class="fields primary-fields">.*?</div>', '<section class="filter-tier"><div class="filter-tier-title"><span>01</span><b>Find a technical match</b><small>Country and observed sector, then system and equipment.</small></div><div class="fields primary-fields">'+''.join(select(k,v) for k,v in main_fields)+'</div></section><section class="filter-tier"><div class="filter-tier-title"><span>02</span><b>Screen the business case</b><small>Historical reported figures in the selected original currency; no conversion.</small></div><div class="fields finance-fields">'+curr+''.join(select(k,v) for k,v in financial)+'</div></section>',t,count=1,flags=re.S)
+    t=re.sub(r'<div class="fields primary-fields">.*?</div>', '<section class="filter-tier"><div class="filter-tier-title"><span>01</span><b>Find a technical match</b><small>Choose one or more technical attributes.</small></div><div class="fields primary-fields">'+''.join(select(k,v) for k,v in main_fields)+'</div></section><section class="filter-tier"><div class="filter-tier-title"><span>02</span><b>Screen the business case</b><small>Choose native currency for numeric investment bands. Payback is currency-independent.</small></div><div class="fields finance-fields">'+curr+''.join(select(k,v) for k,v in financial)+'</div></section>',t,count=1,flags=re.S)
     t=re.sub(r'<details id="advanced"><summary>.*?</summary><div class="fields">.*?</div>', '<details id="advanced"><summary>03 · Evidence &amp; reported outcomes</summary><div class="fields">'+''.join(select(k,v) for k,v in deep_fields)+'</div>',t,count=1,flags=re.S)
-    t=t.replace('Narrow records using reported site and equipment details.','Canonical engineering tags describe observed precedents, not universal suitability. Original labels and language remain on evidence pages.')
-    t=t.replace('No equipment capital does not mean zero total cost. USD bands compare reported nominal amounts; missing costs remain unknown.','No capital component does not mean zero total cost. Choose native currency before using investment bands. Missing or range-only economics remain separate.')
+    t=t.replace('Narrow records using reported site and equipment details.','Technical categories describe reported precedents, not universal suitability. Original labels remain on evidence pages.')
+    t=t.replace('No equipment capital does not mean zero total cost. USD bands compare reported nominal amounts; missing costs remain unknown.','No equipment capital does not mean zero total cost. Missing figures remain unknown.')
     t=t.replace('Energy / year','Reported resource saving').replace('Reported resources / year','Reported resource impact')
     t=t.replace('<div class="filter-help">','<div class="filter-help">',1)
     t=t.replace('Best practice library →','Open field guides →').replace('Featured order','APAC first')
@@ -44,6 +49,13 @@ def enhance(dist,root,pre,cc):
     p.write_text(t)
     cnt=Counter(r['country'] for r in reg.get('cases',[]));m=Counter(r['stage'] for r in reg.get('cases',[]))
     p=D/'sources/index.html';t=p.read_text()
+    t=re.sub(r'(US-IAC23 · )\d+( records)',lambda m:m.group(1)+f"{cc.get('United States',0):,}"+m.group(2),t,count=1)
+    # Replace redundant long list of country counts with exact selected coverage grid above.
+    t=re.sub(r'<p>United States: [\d,]+ · Taiwan:.*?Most records describe US assessments\.', '<p>Most records describe US assessments.',t,count=1)
+    t=t.replace('Curated demonstration library, not a prevalence sample.','Curated public evidence, not a representative industry sample.')
+    apac=sum(n for c,n in cc.items() if c in APAC)
+    t=t.replace('<h2>What this release covers</h2>', '<h2>What this release covers</h2><div class="source-summary"><b>'+f'{apac:,}'+' APAC records</b><span>Regional coverage expanded first; most records still come from the US archive. Local evidence and reported economics remain uneven. Use the library to identify candidates and your own site inputs to assess feasibility.</span></div>',1)
+    t=t.replace('Machine-readable public release (JSON)','Individual case catalog (JSON)')
     country_grid='<div class="source-country-grid" aria-label="Full screened library country coverage">'+''.join('<a href="'+pre+'actions/?'+escape(urlencode({'country':c}),quote=True)+'"><span>'+escape(c)+'</span><strong>'+f'{n:,}'+'</strong></a>' for c,n in sorted(cc.items(),key=lambda x:(x[0] not in APAC,x[0])))+'</div>'
     t=re.sub(r'<p>United States: [^<]+Geographic coverage does not make the library globally representative\.</p>', '<p>Full screened library: '+f'{sum(cc.values()):,}'+' records across '+str(len(cc))+' markets. The US archive is the majority; counts are measures, packages or alternatives, not unique factories or a representative sample.</p>'+country_grid,t,count=1)
     section='<section class="panel" id="regional-coverage"><p class="kicker">Regional acquisition · APAC expansion</p><h2>Coverage gaps and acquisition decisions</h2><p>These sources support industrial case discovery, not a representative sample. Costs remain blank when not reported for an individual action. Review the decisions below to see where coverage and reuse rights are still limited.</p>'

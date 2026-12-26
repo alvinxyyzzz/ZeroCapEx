@@ -23,7 +23,7 @@ def markup(pre):
         inputs+=f'<label for="zp-{key}">{label}<input id="zp-{key}" name="{key}" type="{kind}" placeholder="{placeholder}"{extra}></label>'
     return f"""
 <section id="plan" class="panel decision-section zp-section" aria-labelledby="zp-plan-heading">
- <p class="kicker">ACTION PLAN</p><h2 id="zp-plan-heading">Action Plan Manager</h2>
+ <p class="kicker">ACTION PLAN</p><h2 id="zp-plan-heading">Action Plan</h2>
  <p>Collect candidate measures, attach evidence and preserve assumptions. Blank numerical values mean unknown, never zero. Monetary fields are nominal amounts in each measure's own currency. Add all attributable installation, labor and other upfront costs separately from equipment.</p>
  <p class="zp-privacy"><strong>Private to this browser:</strong> Drafts are not sent to any server. Committed rows stay in this tab when you browse the library. Choose <strong>Save on this device</strong> to keep them across visits. Avoid confidential identifiers on shared devices.</p>
  <details class="zp-edit" id="zp-editor"><summary id="zp-edit-summary">Add a measure manually</summary>
