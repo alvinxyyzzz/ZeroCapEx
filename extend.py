@@ -72,22 +72,21 @@ for k,num in sorted(cnt.items()):
   p+='</article>'
  p+='<section class="panel" id="credit"><h2>Original data and changes</h2>'+''.join('<p>'+source(S[sid])+'</p>' for sid in sorted({r['sourceId'] for r in rs}))+'<a href="'+pre+'sources/">All sources and methods</a></section>'
  put(routepage+'index.html',shell('Extended case records · '+k.upper(),'A permanent, attributed block of assessment records.',routepage,p))
-directory='<div class="kicker">Extended archive</div><h1>Complete screened case directory</h1><p>Browse the '+f'{len(extras):,}'+' additional assessment recommendations, kept separate from the '+f'{len(C):,}'+' curated edition. Stable blocks are grouped by source record identifier, not by sector or size.</p><p><a class="btn" href="'+pre+'?library=full">Search all '+f'{total:,}'+' records</a></p><p><a href="'+pre+'directory/">Initial edition directory</a> · <a href="'+pre+'sources/">Coverage and licensing</a></p><ul class="blockList">'+''.join('<li><a href="'+pre+route(k)+'">Block '+k.upper()+'</a> ('+str(v)+')</li>' for k,v in sorted(cnt.items()))+'</ul>'
+directory='<div class="kicker">Extended archive</div><h1>Complete screened case directory</h1><p>Browse the '+f'{len(extras):,}'+' additional assessment recommendations, stored in archive blocks alongside the '+f'{len(C):,}'+' individual case pages. Stable blocks are grouped by source record identifier, not by sector or size.</p><p><a class="btn" href="'+pre+'?library=full">Search all '+f'{total:,}'+' records</a></p><p><a href="'+pre+'directory/">Individual case directory</a> · <a href="'+pre+'sources/">Coverage and licensing</a></p><ul class="blockList">'+''.join('<li><a href="'+pre+route(k)+'">Block '+k.upper()+'</a> ('+str(v)+')</li>' for k,v in sorted(cnt.items()))+'</ul>'
 put('archive/index.html',shell('Extended case directory','Browse all additional public assessment records without JavaScript.','archive/',directory))
-# Keep original first render fast and no extra retrieval without user action.
-btn='<div class="scopeChoice"><div><b>Library edition</b><span class="mini" id="scopeSummary">Featured edition: '+f'{len(C):,}'+' searchable records</span></div><button type="button" class="btn" id="scopeToggle" aria-pressed="false">Search all '+f'{total:,}'+' records</button><span id="scopeNotice" role="status" class="small-note"></span></div>'
-F=F.replace('<div class="scopeMount" id="scopeMount"></div>',btn)
-F=F.replace('<strong>'+f'{len(C):,}'+'</strong><span>action records</span>','<strong>'+f'{total:,}'+'</strong><span>screened actions</span>')
+# The full dataset is loaded automatically; the split is only internal.
+F=F.replace('<div class="scopeMount" id="scopeMount"></div>','')
+F=F.replace('<strong>'+f'{len(C):,}'+'</strong><span>action records</span>','<strong id="library-total" data-total="'+str(total)+'">'+f'{total:,}'+'</strong><span>screened actions</span>')
 F=F.replace('Actions are not distinct factories.','The extended US archive adds '+f'{len(extras):,}'+' records. Actions are not distinct factories.')
-F=F.replace('Complete case directory</a> · ','Featured case directory</a> · <a href="'+pre+'archive/">Extended case directory</a> · ')
+F=F.replace('Complete case directory</a> · ','Case directory</a> · <a href="'+pre+'archive/">Assessment archive</a> · ')
 put('index.html',F)
 sm=(D/'sitemap.xml').read_text().replace('</urlset>',''.join('<url><loc>'+esc(root+'/'+u)+'</loc></url>' for u in ['archive/']+[route(k) for k in sorted(cnt)])+'</urlset>');put('sitemap.xml',sm)
 sfp=D/'sources/index.html';t=sfp.read_text()
 breakdown=' · '.join(esc(str(k))+': '+f'{v:,}' for k,v in sorted(cc.items(),key=lambda item:-item[1]))
-info='<section class="panel"><h2>Featured vs. full library</h2><p>The '+f'{len(C):,}'+' featured records are a curated entry point. Switch to <a href="'+pre+'?library=full">all '+f'{total:,}'+' screened records</a> for every recommendation admitted by this edition’s published rules, not every recommendation in the upstream workbook.</p><p>'+breakdown+'. Most records describe US assessments. Seven legacy German scenarios are alternatives at one plant; never add those alternatives together.</p><p>The US workbook contains '+f"{manifest['sourceUSAFullRows']:,}"+' recommendation rows; '+f"{manifest['screenedUSRows']:,}"+' remain after the filters above. This prioritizes legible economics and favors studies that report adequate data. A record is not proof of adoption or measured savings.</p><details><summary>US release inclusion / exclusion counts</summary><ul>'+''.join('<li>'+esc(str(v)+' — '+k.replace('_',' '))+'</li>' for k,v in manifest.get('firstExclusionWins',{}).items())+'</ul></details><p><a href="'+pre+'releases/expanded-index.json">Expanded manifest</a> · <a href="'+pre+'releases/full-release.zip">Complete attributed data snapshot (ZIP)</a> · <a href="'+pre+'archive/">JavaScript-free extended directory</a></p></section>'
+info='<section class="panel"><h2>Library coverage and selection</h2><p>The Action Library searches <a href="'+pre+'actions/">all '+f'{total:,}'+' screened records</a> automatically, not every recommendation in the upstream workbook. Permanent evidence pages include '+f'{len(C):,}'+' individual case pages and '+f'{len(extras):,}'+' assessment archive records.</p><p>'+breakdown+'. Most records describe US assessments. Seven legacy German scenarios are alternatives at one plant; never add those alternatives together.</p><p>The US workbook contains '+f"{manifest['sourceUSAFullRows']:,}"+' recommendation rows; '+f"{manifest['screenedUSRows']:,}"+' remain after the filters above. This prioritizes legible economics and favors studies that report adequate data. A record is not proof of adoption or measured savings.</p><details><summary>US release inclusion / exclusion counts</summary><ul>'+''.join('<li>'+esc(str(v)+' — '+k.replace('_',' '))+'</li>' for k,v in manifest.get('firstExclusionWins',{}).items())+'</ul></details><p><a href="'+pre+'releases/expanded-index.json">Expanded manifest</a> · <a href="'+pre+'releases/full-release.zip">Complete attributed data snapshot (ZIP)</a> · <a href="'+pre+'archive/">JavaScript-free extended directory</a></p></section>'
 t=t.replace('<h2>Source register</h2>',info+'<h2>Source register (featured edition)</h2>');sfp.write_text(t)
 for k in families:
- q=D/'practices'/k/'index.html';txt=q.read_text();txt=txt.replace('>Explore all ', '>Explore featured ').replace('</section><div class="sectionHead"><h2>Related case records', '</section><p><a href="'+pre+'?library=full&amp;practice='+k+'">Search the complete library for this practice</a></p><div class="sectionHead"><h2>Related case records');q.write_text(txt)
+ q=D/'practices'/k/'index.html';txt=q.read_text();txt=txt.replace('>Explore all ', '>Explore linked ').replace('</section><div class="sectionHead"><h2>Related case records', '</section><p><a href="'+pre+'?library=full&amp;practice='+k+'">Search the complete library for this practice</a></p><div class="sectionHead"><h2>Related case records');q.write_text(txt)
 archive=Z if Z.is_file() else E.parent/'expanded-release.zip';assert archive.is_file()
 (D/'releases').mkdir(exist_ok=True);shutil.copy(archive,D/'releases/full-release.zip')
 with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as z:
@@ -97,7 +96,7 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-current.txt',f'Full ZeroCapEx evidence release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json + supplements/regional.json. Distinct stage and cost coverage; regional planned actions are not verified or zero-cost. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Legacy source snapshot counts exclude regional supplements. currentTotalCardCount and currentCoverage include admitted source-attributed regional measures.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'2.2','interfaceVersion':'9.0.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'2.2','interfaceVersion':'9.1.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -160,7 +159,7 @@ release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.
 release=hashlib.sha256(b''.join(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest() for p in release_inputs)).hexdigest()[:20]
 marker='<meta name="zc-build" content="'+release+'"><meta name="zc-root" content="'+esc(pre)+'">'
 bootstrap='<script>'+(B/'canonical-entry.js').read_text()+'</script>'
-put('current-release.json',js({'build':release,'interfaceVersion':'9.0.0'}))
+put('current-release.json',js({'build':release,'interfaceVersion':'9.1.0'}))
 shutil.copyfile(B/'latest-page.js',D/'latest-page.js')
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -174,7 +173,7 @@ for file in D.rglob('*.html'):
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
 target=pre
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v9.0.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v9.0.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v9.1.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v9.1.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -182,7 +181,7 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='9.0.0'
+M['interfaceVersion']='9.1.0'
 M['phase2']={'status':'public free beta','modules':['Action Plan Manager (shared)','Calculator Hub (energy/carbon, thermal and economics)','MACC & investment efficiency','Roadmap & scenarios (growth, schedule, on-site/off-site RE, export)'],'phase1Research':['Similar Case Finder','Action Fit Screening'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['build']=release
 audit9={'records':len(C+extras),'byCountry':dict(cc),'recordType':dict(Counter(r['recordType'] for r in C+extras)),'systemTags':dict(Counter(x for r in C+extras for x in r['systemFamilies'])),'equipmentTags':dict(Counter(x for r in C+extras for x in r['equipmentTags'])),'resourceCarriers':dict(Counter(x for r in C+extras for x in r['resourceCarriers'])),'paybackPointOrUpperBound':sum(r.get('paybackYears') is not None or r.get('paybackUpperBoundYearsExclusive')==1 for r in C+extras),'investmentPointValue':sum(r.get('investment') is not None for r in C+extras),'translatedTitles':sum(bool(r.get('originalTitle')) for r in C),'newRecordsByCountry':dict(Counter(r['country'] for r in json.loads((B/'data/acquisition9.json').read_text())['cases'])),'note':'Multiple equipment/energy tags are permitted; records are not unique plants. Counts are deterministic classifications, not human adjudication of every record.'}

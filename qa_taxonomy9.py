@@ -41,3 +41,7 @@ assert(pb('range',{paybackYears:null,paybackRangeYears:{min:3,max:7}}));assert(!
 assert(cap('low',{investment:5000,currency:'USD'}));assert(!cap('low',{investment:5000,currency:'TWD'}));assert(!cap('low',{investment:null}));assert(cap('zero',{investment:0,currency:'TWD'}));assert(!cap('unknown',{investment:null,investmentRange:{min:5,max:8}}));
 """
 subprocess.run(['node','-e',test],check=True)
+
+html=(D/'actions/index.html').read_text()
+assert all(x not in html for x in ['Country coverage','Set a cost ceiling','Library edition','Featured edition','id="scopeToggle"','id="budget-limit"'])
+assert 'id="library-total" data-total="'+str(m['counts']['fullActions'])+'"' in html

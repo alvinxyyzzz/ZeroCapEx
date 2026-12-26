@@ -22,7 +22,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.0.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.1.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
@@ -43,8 +43,8 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    if(name==='desktop'){await page.locator('.station-links [data-station=air]').hover();await page.waitForFunction(()=>{const n=document.querySelector('.pip-travel');return n&&new DOMMatrix(getComputedStyle(n).transform).m41<-20;});}
    await page.getByRole('link',{name:/01 Air compressor/}).click();
    await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('q')==='compressed air');
-   assert.equal(new URL(page.url()).searchParams.get('library'),'full');
-   await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions));
+   await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
+   assert.equal(new URL(page.url()).searchParams.get('library'),null);
    assert.equal(await page.locator('#q').inputValue(),'compressed air');
    await page.goBack();await page.locator('.hero-instrument').waitFor();
    assert.equal(new URL(page.url()).pathname,base);
@@ -52,11 +52,8 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const cta=page.getByRole('link',{name:'Explore action plans'});
    await cta.click();
    assert.equal(new URL(page.url()).pathname,base+'actions/');
-   assert(!await page.locator('.coverage-body').isVisible());
-   await page.locator('.coverage-desk summary').click();
-   assert(await page.locator('.coverage-body').isVisible());
-   await page.locator('.coverage-desk summary').click();
-   assert(!await page.locator('.coverage-body').isVisible());
+   assert.equal(await page.locator('.coverage-desk,.scopeChoice,.budget6,#scopeToggle,#budget-limit').count(),0);
+   await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.includes(n),fmt(stats.fullActions));
    assert.equal(await page.locator('#opening-skip').count(),0);
    await page.locator('#q').fill('compressed air');await page.locator('#filters button[type=submit]').click();
@@ -67,9 +64,22 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await page.goto(host+base+'?q=compressed+air&library=full#main');
    await page.waitForURL(u=>u.origin===host&&u.pathname===base+'actions/');
    assert.equal(new URL(page.url()).searchParams.get('q'),'compressed air');
-   assert.equal(new URL(page.url()).searchParams.get('library'),'full');
    assert.equal(new URL(page.url()).hash,'#main');
-   try{await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions),{timeout:8000});}catch(e){console.log('Legacy diagnostic',JSON.stringify(await page.evaluate(()=>({url:location.href,summary:document.querySelector('#scopeSummary')?.textContent,notice:document.querySelector('#scopeNotice')?.textContent,count:document.querySelector('#count')?.textContent,resources:performance.getEntriesByType('resource').map(x=>({url:x.name,status:x.responseStatus}))}))),errors);throw e;}
+   await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
+   assert.equal(new URL(page.url()).searchParams.get('library'),null);
+   await page.goto(host+base+'actions/?library=featured&country=United+States');
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(24382));
+   assert.equal(new URL(page.url()).searchParams.get('library'),null);
+   if(name==='desktop'){
+    const target='**/extra-search.*.json';await page.route(target,route=>route.abort());
+    await page.goto(host+base+'actions/');
+    await page.locator('#retry-library').waitFor();
+    assert.match(await page.locator('#count').innerText(),/No partial results/);
+    assert.equal(await page.locator('#cards .card').count(),0);
+    await page.unroute(target);
+    await page.locator('#retry-library').click();
+    await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
+   }
    console.log(name,'home layout, motion, real route, Back/Forward, legacy link, full index PASS');
    const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),catalog=JSON.parse(fs.readFileSync(path.join(dir,manifest.assets['search-index.json'].filename))),cn=catalog.cases.filter(r=>r.country==='China'),hunan=cn.filter(r=>r.province==='Hunan');
    assert(cn.length>109&&hunan.length>0,'Expanded China and Hunan evidence exists');
@@ -92,10 +102,11 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    await detail.locator('summary').click();
    await detail.getByRole('link',{name:'Browse China cases'}).click();
    await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(cn.length));
-   const reported=cn.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i<=500000;});
-   if(reported.length){await page.locator('.budget6 summary').click();await page.locator('#budget-currency').selectOption('CNY');await page.locator('#budget-limit').fill('500000');await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(reported.length));}
+   const reported=cn.filter(r=>{const i=typeof r.investment==='number'?r.investment:r.investment?.value;return typeof i==='number'&&(r.investment?.currency||r.currency||'USD')==='CNY'&&i>5000&&i<=50000;});
+   await page.locator('#cap-currency').selectOption('CNY');await page.locator('#cap').selectOption('mid');
+   await page.waitForFunction(n=>document.querySelector('#count')?.textContent?.startsWith(n+' matching'),fmt(reported.length));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
-   console.log(name,'Country-level filters, preserved provenance, migrated legacy links & native budget PASS');
+   console.log(name,'Country-level filters, preserved provenance, migrated legacy links & native investment range PASS');
    if(name==='desktop'){
     await page.goto(host+base+'actions/?country=India');
     await page.locator('.lead-button').first().waitFor();await page.locator('.lead-button').first().click();
@@ -111,7 +122,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    }
 
    await page.goto(host+base+'actions/?library=full');
-   await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions));
+   await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
    assert.equal(await page.locator('#sector,#system,#energy,#stage').count(),0);
    await page.locator('#industryGroup').selectOption('Electronics & electrical equipment');
    await page.locator('#systemFamily').selectOption('Cooling & refrigeration');
@@ -197,7 +208,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v9.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v9.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){
