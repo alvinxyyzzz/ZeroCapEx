@@ -134,6 +134,9 @@ html[data-studio-mode=research] .dw-frame{display:grid;grid-template-columns:min
 .pixel-console[data-selected=light]{--pip-x:65px}
 .pixel-console[data-selected=air] .station-air .station-highlight,.pixel-console[data-selected=heat] .station-heat .station-highlight,.pixel-console[data-selected=light] .station-light .station-highlight{opacity:1}
 .pixel-console[data-enabled] .pixel-station{cursor:pointer}
+/* The single transparent plate receives every hit in its bay. Decorative
+   frames and animated parts must not interrupt taps near the edges. */
+.pixel-console[data-enabled] .pixel-station > :not(:first-child){pointer-events:none}
 .pixel-console .pip-travel,.pixel-console .pulse-pixel{pointer-events:none}
 .pixel-console .pip-icon{display:none}
 .pixel-console:not([data-selected]) .pip-hello,.pixel-console[data-selected=air] .pip-wrench,.pixel-console[data-selected=heat] .pip-fire,.pixel-console[data-selected=light] .pip-bulb{display:inline}
