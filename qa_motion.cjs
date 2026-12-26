@@ -10,26 +10,28 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const type={'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
    s.setHeader('Content-Type',(type[path.extname(f)]||'application/octet-stream')+'; charset=utf-8'); fs.createReadStream(f).pipe(s);
  });
- await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+ await new Promise(r=>srv.listen(0,'127.1.0.1',r));
  let browser;
  try{
   const exec=process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   browser=await chromium.launch({headless:true,executablePath:exec});
-  const host='http://127.0.0.1:'+srv.address().port;
+  const host='http://127.1.0.1:'+srv.address().port;
   const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v7.0.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v7.1.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
+   assert.equal(await page.locator('.station-links a').count(),3);
+   assert.equal(await page.locator('.decision-thread .pixel-icon').count(),3);
    assert.equal(await page.locator('.decision-thread a').count(),3);
    assert.equal(await page.locator('.home-signal strong').first().innerText(),fmt(stats.fullActions));
    assert.equal(await page.locator('.home-hero').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(244, 242, 238)');
-   if(reduce)assert.equal(await page.locator('.signal-line').evaluate(e=>getComputedStyle(e).animationName),'none');
+   if(reduce){assert.equal(await page.locator('.signal-line').evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await page.locator('.pulse-pixel').first().evaluate(e=>getComputedStyle(e).animationName),'none');}
    const before=await page.locator('#home-title').boundingBox();
    if(reduce)assert(!await page.locator('#opening-skip').isVisible());
    else if(await page.locator('#opening-skip').isVisible())await page.locator('#opening-skip').click();
@@ -38,6 +40,13 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.deepEqual(before,after,'Intro shifts layout');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(homeIndexReads,[],'Homepage does not load data indexes');
+   await page.getByRole('link',{name:'01 Compressed air'}).click();
+   await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('q')==='compressed air');
+   assert.equal(new URL(page.url()).searchParams.get('library'),'full');
+   await page.waitForFunction(n=>document.querySelector('#scopeSummary')?.textContent?.includes(n),fmt(stats.fullActions));
+   assert.equal(await page.locator('#q').inputValue(),'compressed air');
+   await page.goBack();await page.locator('.hero-instrument').waitFor();
+   assert.equal(new URL(page.url()).pathname,base);
    if(!reduce){await page.getByRole('button',{name:'Replay intro'}).click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());}
    const cta=page.getByRole('link',{name:'Explore action plans'});
    await cta.click();
@@ -167,7 +176,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v7.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v7.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

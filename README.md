@@ -25,3 +25,7 @@ Design references: [Our World in Data](https://ourworldindata.org/energy) for le
 ## Interface 7.0 — industrial editorial
 
 The new product entrance uses warm paper, deep ink, indigo and signal-orange; the factory/roadmap illustration is conceptual, not a graph of actual savings. Find / Screen / Plan forms a progressive navigation model. The library uses an expandable market directory, and all analysis, source and evidence screens share the analytical light interface. No external fonts, images, new telemetry or changes to data or calculation rules. Visual references: [Linear](https://linear.app/) (workflow hierarchy), [Stripe](https://stripe.com/) (product-led value and evidence), [Watershed](https://watershed.com/) (climate action and traceability), and [Electrified Thermal](https://electrifiedthermal.com/) (industrial process communication). No third-party visual assets are reused.
+
+## Interface 7.1 — Factory Atlas
+
+The original 2D pixel factory includes three live equipment shortcuts (compressed air, boilers and steam, lighting) into the full public action library. The mascot Pip is decorative, not an AI assistant or an engineering simulation. Sprite artwork uses crisp vector rectangles and local CSS; no third-party game assets or tracking. Game-inspired pressed states and station markers preserve the practical accessibility and analytical focus of the previous interface.
