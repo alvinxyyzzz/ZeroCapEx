@@ -71,3 +71,14 @@ html[data-studio-mode=research] .dw-frame{display:grid;grid-template-columns:min
 .pixel-console:has(.station-links a:is(:hover,:focus-visible)) .pip-travel{animation:none}
 @keyframes pip-patrol{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}65%{transform:translateX(8px)}}
 }
+/* V9 — engineering-first faceted search, progressive disclosure. */
+.action-view .filter-tier{border-top:1px solid var(--line,#c7c8d2);padding:14px 0 11px}
+.action-view .filter-tier-title{display:grid;grid-template-columns:25px 1fr;gap:4px 10px;margin-bottom:9px;align-items:center}
+.action-view .filter-tier-title>span{font:700 .72rem ui-monospace,monospace;color:#343bc3;background:#e8e6f5;padding:4px;line-height:1.2;text-align:center;border:1px solid #a8a9d5}
+.action-view .filter-tier-title>b{font-size:.9rem;color:#171a2d}.action-view .filter-tier-title>small{grid-column:2;color:#575b70;font-size:.76rem}
+.action-view .filter-panel .primary-fields{grid-template-columns:repeat(5,minmax(0,1fr))}
+.action-view .filter-panel .finance-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.action-view .filter-panel select{width:100%;min-width:0}
+.action-view .record-main .chips .ghost{font-size:.64rem}
+@media(max-width:1100px){.action-view .filter-panel .primary-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.action-view .filter-panel .primary-fields,.action-view .filter-panel .finance-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action-view .filter-tier-title>small{font-size:.72rem}.action-view .filter-tier{padding-block:10px}}

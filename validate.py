@@ -63,3 +63,7 @@ if man.get('assets'):
  # Public data payload is not rewritten; fingerprint the search indexes too.
  redirect=(D/'launch-v3-1/index.html').read_text();assert 'http-equiv="refresh"' in redirect and '0;url='+prefix+'/' in redirect and '?v=' not in redirect and 'name="robots" content="noindex,follow"' in redirect and 'entry-hero' not in redirect and '<script src=' not in redirect
 print(json.dumps({'release':man['version'],'validated_html_pages':len(paths),'checked_distinct_page_target_pairs':nlinks,'source_sets':len(s),'action_records':len(rows),'briefs':len(p['practices']),'country_records':man['coverage'],'public_catalog_sha256':man['sha256_catalog'],'all_checks':'pass'},indent=2))
+
+# Data-product regression gate.
+import runpy
+runpy.run_path(str(Path(__file__).parent / "qa_taxonomy9.py"),run_name="__main__")

@@ -32,12 +32,14 @@ def route(k):return 'archive/'+k+'/'
 families={p['id']:p['title'] for p in P['practices']};mapping={}
 for r in C:mapping[(r['sourceId'],r['title'],r.get('system'))]=r['practices']
 # Same source + same mapped action title + same system required. Never borrow the match from a random sector.
+from taxonomy9 import classify as engineering_facets
 for r in extras:
+ r.update(engineering_facets(r))
  r['practices']=mapping.get((r['sourceId'],r['title'],r.get('system')),[])
  r['slug']=slug(r['id']);r['bucket']=bkt(r['id'])
 total=len(C)+len(extras);cc=Counter(r['country'] for r in C+extras); cnt=Counter(r['bucket'] for r in extras);states=Counter(r['status'] for r in C+extras)
 # Dictionary-encode repeat values; the extended option does not fetch full fact sheets into mobile memory.
-keys=['id','title','country','region','sector','system','scope','stage','status','year','investment','currency','paybackYears','annualBenefit','ghg','practices','energy','bucket'];dic_keys=('region','scope','sector','bucket','practices','system','status','currency','country','title','stage') # Stable public v3.1 dictionary order
+keys=['id','title','industryGroup','systemFamilies','equipmentTags','resourceCarriers','recordType','country','region','sector','system','scope','stage','status','year','investment','currency','paybackYears','annualBenefit','ghg','practices','energy','bucket'];dic_keys=('region','scope','sector','bucket','practices','system','status','currency','country','title','stage','industryGroup','systemFamilies','equipmentTags','resourceCarriers','recordType') # Stable public v3.1 dictionary order
 maps={k:{} for k in dic_keys};vocs={k:[] for k in dic_keys};rr=[]
 for r in extras:
  rec=[]
@@ -90,11 +92,12 @@ archive=Z if Z.is_file() else E.parent/'expanded-release.zip';assert archive.is_
 (D/'releases').mkdir(exist_ok=True);shutil.copy(archive,D/'releases/full-release.zip')
 with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as z:
  if (B/'data/regional.json').is_file():z.write(B/'data/regional.json','supplements/regional.json')
+ z.write(B/'data/translation9.json','supplements/translation9.json');z.write(B/'data/acquisition9.json','supplements/acquisition9.json');z.write(B/'taxonomy9.py','supplements/taxonomy9.py')
  z.write(B/'REGIONAL_PROVENANCE.md','supplements/REGIONAL_PROVENANCE.md')
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-current.txt',f'Full ZeroCapEx evidence release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json + supplements/regional.json. Distinct stage and cost coverage; regional planned actions are not verified or zero-cost. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Legacy source snapshot counts exclude regional supplements. currentTotalCardCount and currentCoverage include admitted source-attributed regional measures.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'2.2','interfaceVersion':'8.1.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'2.2','interfaceVersion':'9.0.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -153,11 +156,11 @@ unify(D,root,pre,cc)
 smp=D/'sitemap.xml';smp.write_text(smp.read_text().replace('</urlset>','<url><loc>'+esc(root+'/workspace/')+'</loc></url></urlset>'))
 # One current release; every visible product URL is clean and shareable.
 # A content identifier changes whenever application sources or input data change.
-release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.py','.js','.css')]+[B/'data/input-manifest.json']+sorted((B/'data').glob('regional*.json')))
+release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.py','.js','.css')]+[B/'data/input-manifest.json']+sorted((B/'data').glob('regional*.json'))+[B/'data/translation9.json',B/'data/acquisition9.json'])
 release=hashlib.sha256(b''.join(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest() for p in release_inputs)).hexdigest()[:20]
 marker='<meta name="zc-build" content="'+release+'"><meta name="zc-root" content="'+esc(pre)+'">'
 bootstrap='<script>'+(B/'canonical-entry.js').read_text()+'</script>'
-put('current-release.json',js({'build':release,'interfaceVersion':'8.1.0'}))
+put('current-release.json',js({'build':release,'interfaceVersion':'9.0.0'}))
 shutil.copyfile(B/'latest-page.js',D/'latest-page.js')
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -171,7 +174,7 @@ for file in D.rglob('*.html'):
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
 target=pre
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v8.1.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v8.1.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v9.0.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v9.0.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -179,11 +182,16 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='8.1.0'
+M['interfaceVersion']='9.0.0'
 M['phase2']={'status':'public free beta','modules':['Action Plan Manager (shared)','Calculator Hub (energy/carbon, thermal and economics)','MACC & investment efficiency','Roadmap & scenarios (growth, schedule, on-site/off-site RE, export)'],'phase1Research':['Similar Case Finder','Action Fit Screening'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['build']=release
-M['dataVersion']=M['version']
-regional=json.loads((B/'data/regional.json').read_text());M['chinaProvinceCoverage']=regional['release62']['currentProvinceCounts']
+audit9={'records':len(C+extras),'byCountry':dict(cc),'recordType':dict(Counter(r['recordType'] for r in C+extras)),'systemTags':dict(Counter(x for r in C+extras for x in r['systemFamilies'])),'equipmentTags':dict(Counter(x for r in C+extras for x in r['equipmentTags'])),'resourceCarriers':dict(Counter(x for r in C+extras for x in r['resourceCarriers'])),'paybackPointOrUpperBound':sum(r.get('paybackYears') is not None or r.get('paybackUpperBoundYearsExclusive')==1 for r in C+extras),'investmentPointValue':sum(r.get('investment') is not None for r in C+extras),'translatedTitles':sum(bool(r.get('originalTitle')) for r in C),'newRecordsByCountry':dict(Counter(r['country'] for r in json.loads((B/'data/acquisition9.json').read_text())['cases'])),'note':'Multiple equipment/energy tags are permitted; records are not unique plants. Counts are deterministic classifications, not human adjudication of every record.'}
+put('taxonomy-audit.json',js(audit9))
+source_page=D/'sources/index.html';source_text=source_page.read_text()
+source_text=source_text.replace('<h3>Engineering classification</h3>','<h3>Engineering classification</h3><p>'+f"{audit9['recordType'].get('Individual action / audit recommendation',0):,} individual-action or recommendation records · {audit9['recordType'].get('Site package / scenario / programme',0):,} packages, scenarios or programmes · {audit9['recordType'].get('Site plan – limited technical detail',0):,} insufficient technical detail. {audit9['translatedTitles']:,} original Chinese titles have English translations. "+'<a href="'+pre+'taxonomy-audit.json">Download classification audit (JSON) ↗</a></p>')
+source_page.write_text(source_text)
+M['dataVersion']='3.0';M['taxonomyVersion']='9.0-v1';M['scopeAudit']=dict(Counter(r['recordType'] for r in C+extras));M['sourceLabelPolicy']='Canonical facets; original source labels retained in evidence';M['newAcquisitionCount']=len(json.loads((B/'data/acquisition9.json').read_text())['cases']);M['titleTranslationCount']=sum(bool(r.get('originalTitle')) for r in C)
+regional=json.loads((B/'data/regional.json').read_text());M['chinaProvinceCoverage']=dict(Counter(r.get('province') or 'Not established' for r in C if r['country']=='China'))
 M['assets']=assets
 M['freshEntryUrl']=root+'/'
 M['actionExplorerUrl']=root+'/actions/'
