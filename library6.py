@@ -21,7 +21,8 @@ def enhance(dist,root,pre,cc):
     t=re.sub(r'<div class="dashboard">.*?</div></div></div>',lambda m:'<span id="library-total" data-total="'+str(sum(cc.values()))+'" hidden></span>',t,count=1,flags=re.S)
     t=re.sub(r'<p class="coverage">.*?</p>','',t,count=1,flags=re.S)
     t=t.replace('<div class="workspace-grid">','<div class="library-mobile-bar"><button type="button" class="btn light" id="filter-toggle" aria-expanded="true" aria-controls="library-filters" hidden>Filters</button><a href="#result-title" class="btn light" id="jump-results">See results ↓</a></div><div class="workspace-grid">',1)
-    t=t.replace('<aside class="filter-panel" aria-label="Search filters">','<aside class="filter-panel" id="library-filters" aria-label="Search filters">',1)
+    t=t.replace('<aside class="filter-panel evidence-filter" aria-label="Search filters">','<aside class="filter-panel evidence-filter" id="library-filters" aria-label="Search filters">',1)
+    assert 'id="library-filters"' in t
     # Browser search covers plant identifiers and original titles; no private contact fields.
     t=t.replace('Search the action library','Search by measure or facility')
     currencies=sorted({(r.get('investment') or {}).get('currency') if isinstance(r.get('investment'),dict) else r.get('currency') for r in cat['cases'] if r.get('investment') is not None}-{None})
