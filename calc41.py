@@ -24,5 +24,5 @@ def enhance(markup):
     text = text.replace('placeholder="e.g. Line A lighting"></label></div>', 'placeholder="e.g. Line A lighting"></label></div></div>', 1)
     text = text.replace('</div></form>\n <div id="zc-fin-result"', '</div></form></div><aside class="calc41-output" aria-label="Financial screening results"><div class="calc41-subhead"><span>02</span><h3>Investment &amp; returns</h3></div><p>Unknown inputs remain unknown. A zero value is an explicit estimate, not a default.</p><div id="zc-fin-result"',1)
     text = text.replace('<p id="zc-calc-message" role="status" class="small-note"></p>', '<p id="zc-calc-message" role="status" class="small-note calc41-message"></p><p class="calc41-caption">A draft can be saved to your action plan for further review. Incomplete values are carried forward as blank.</p><a href="#plan" class="btn light">See action plan ↓</a></aside></div>',1)
-    return text
+    return text.replace("excluding electricity","excluding modeled energy charge").replace("The electricity charge benefit","The modeled energy charge benefit").replace("Grid factor reference and method","Factor reference and accounting basis").replace("CAPEX &amp; payback","economics &amp; payback")
 

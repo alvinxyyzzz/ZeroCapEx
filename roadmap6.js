@@ -8,13 +8,16 @@ const asYears=(b,e)=>yr(b)&&yr(e)&&+e>+b&&+e-+b<=50?Array.from({length:+e-+b+1},
 function model(p,all,schedules={},override={}) {
  const err=[], held=[],rows=[],years=asYears(p.base,p.end), mode=p.metric,
    energy=mode==='electricity', market=mode==='market',intense=mode==='intensity',money=p.currency||'',
-   useRE=market||p.useRE===true, matchedPhysical=p.boundaries===true, c0=market||energy?null:n(p.co2),k0=useRE||energy?n(p.mwh):null,base=n(p.base),end=n(p.end),pct=n(p.reduction);
+   useRE=market||p.useRE===true,useOnsite=p.useOnsite===true, matchedPhysical=p.boundaries===true, split1=n(p.scope1),split2=n(p.scope2),splitEntered=split1!==null||split2!==null,splitOK=nonneg(p.scope1)&&nonneg(p.scope2),c0=market||energy?null:splitEntered&&splitOK?split1+split2:n(p.co2),k0=useRE||useOnsite||energy?n(p.mwh):null,base=n(p.base),end=n(p.end),pct=n(p.reduction),growth=n(p.growth),compound=p.growth!==undefined&&String(p.growth).trim()!=='';
  if(!years.length)err.push('Enter base and target years, 1–50 years apart.');
  if(!['absolute','intensity','electricity','market'].includes(mode))err.push('Choose a target metric.');
  if(!nonneg(p.reduction)||pct>100)err.push('Target reduction must be 0–100%.');
- if(!energy&&!market&&!pos(p.co2))err.push('Enter positive base-year emissions.');
- if((energy||useRE)&&!pos(p.mwh))err.push('Enter positive base electricity purchases (MWh).');
- if(intense&&(!pos(p.vol0)||!pos(p.vol1)||!String(p.unit||'').trim()))err.push('Set base and target output (or constant-price spend) and a common unit.');
+ if(!energy&&!market&&!(c0>0))err.push('Enter positive base-year emissions.');
+ if(!energy&&!market&&splitEntered&&(!splitOK||(n(p.co2)!==null&&Math.abs(n(p.co2)-c0)>1e-7*Math.max(1,c0))))err.push('Use both Scope 1 and Scope 2, with a matching total or leave the total blank.');
+ if(compound&&(growth===null||growth< -20||growth>100))err.push('Annual business growth must be between −20% and 100%.');
+ if((energy||useRE||useOnsite)&&!pos(p.mwh))err.push('Enter positive base electricity purchases (MWh).');
+ if(intense&&(!pos(p.vol0)||(!compound&&!pos(p.vol1))||!String(p.unit||'').trim()))err.push('Set base and target output (or constant-price spend) and a common unit.');
+ if(useOnsite&&(!yr(p.onsiteYear)||+p.onsiteYear<=base||+p.onsiteYear>end||!nonneg(p.onsiteMWh)||p.onsiteReview!==true))err.push('For on-site renewables, set commissioning year and self-consumed annual MWh, and confirm they are incremental and not already counted.');
  if(!/^[A-Z]{3}$/.test(money))err.push('Enter a three-letter scenario currency; no exchange rates are assumed.');
  if(err.length)return {err,held,rows,years:[],mode};
  const selected=all.filter(x=>x.include!==false), conflicts=new Map();
@@ -38,20 +41,25 @@ function model(p,all,schedules={},override={}) {
  const baseline=market?(reOK?k0*rf:null):energy?k0:intense?c0/n(p.vol0):c0;
  let cumT=0,cumCap=0,capKnown=true,tKnown=true;
  for(let j=0;j<years.length;j++){
-   const y=years[j],t=j/(end-base),volume=intense?n(p.vol0)+(n(p.vol1)-n(p.vol0))*t:null,scale=intense?volume/n(p.vol0):1,
+   const y=years[j],t=j/(end-base),growthScale=compound?Math.pow(1+growth/100,j):1,volume=intense?(compound?n(p.vol0)*growthScale:n(p.vol0)+(n(p.vol1)-n(p.vol0))*t):null,scale=intense?volume/n(p.vol0):growthScale,
          noActC=c0===null?null:c0*scale,noActE=k0===null?null:k0*scale;
-   const spend=[],physical=[],elec=[];
+   const spend=[],physical=[],elec=[],benefits=[],recurring=[];
    for(const {r,s,cap} of valid){
     const sy=+s.start,fy=+s.finish,duration=fy-sy+1,share=+s.share/100;
     const serviceStart=fy+1-share,
      fraction=Math.max(0,Math.min(y+1,serviceStart+ +r.life)-Math.max(y,serviceStart));
     if(y>=sy&&y<=fy)spend.push(cap===null?null:cap/duration);
-    if(fraction>0){physical.push(n(r.emissionT)===null?null:+r.emissionT*fraction);elec.push(n(r.energyKwh)===null?null:+r.energyKwh*fraction/1000);}
+    if(fraction>0){physical.push(n(r.emissionT)===null?null:+r.emissionT*fraction);elec.push(n(r.energyKwh)===null?null:+r.energyKwh*fraction/1000);benefits.push(r.currency!==money||n(r.annualBenefit)===null?null:+r.annualBenefit*fraction);recurring.push(r.currency!==money||!nonneg(r.recurringCost)?null:+r.recurringCost*fraction);}
    }
-   const cost=sumKnown(spend),ops=sumKnown(physical),savMWh=sumKnown(elec),
-     remaining=noActE===null||savMWh===null?null:noActE-savMWh;
+   const onMWh=useOnsite&&y>=+p.onsiteYear?+p.onsiteMWh:0;
+   if(useOnsite&&y===+p.onsiteYear)spend.push(nonneg(p.onsiteCapex)?+p.onsiteCapex:null);
+   if(useOnsite&&y>=+p.onsiteYear){recurring.push(nonneg(p.onsiteOpex)?+p.onsiteOpex:null);benefits.push(nonneg(p.onsiteTariff)?onMWh*+p.onsiteTariff:null);}
+   const cost=sumKnown(spend),baseOps=sumKnown(physical),savMWh=sumKnown(elec),grossBenefit=sumKnown(benefits),recurringCost=sumKnown(recurring),preOn=noActE===null||savMWh===null?null:noActE-savMWh,invalidOn=onMWh>0&&(preOn===null||onMWh>preOn+1e-8),onT=onMWh===0?0:!invalidOn&&nonneg(p.onsiteFactor)&&p.onsiteFactorReview===true?onMWh*+p.onsiteFactor:null,
+     remaining=preOn===null||invalidOn?null:preOn-onMWh,ops=baseOps===null||onT===null?null:baseOps+onT;
+   if(invalidOn)reWarn.push(y+': on-site self-consumption exceeds known residual purchased electricity; no credit calculated.');
+   if(onMWh>0&&onT===null&&!invalidOn)reWarn.push(y+': on-site purchase reduction modeled but physical tCO₂e is unknown; supply boundary-matched factor to quantify it.');
    const realC=noActC===null||ops===null?null:noActC-ops,invalidC=realC!==null&&realC< -1e-8,
-         invalidE=remaining!==null&&remaining< -1e-8;
+         invalidE=invalidOn||(remaining!==null&&remaining< -1e-8);
    if(invalidC||invalidE)exceptions.push(y+': modeled action savings exceed their baseline; check boundaries or overlaps.');
    if(ops===null||invalidC)tKnown=false;else cumT+=ops;
    if(cost===null)capKnown=false;else cumCap+=cost;
@@ -65,7 +73,8 @@ function model(p,all,schedules={},override={}) {
    const value=market?mb:energy?(invalidE?null:remaining):invalidC||realC===null?null:intense?realC/volume:realC;
    const target=baseline===null?null:baseline*(1-pct/100*t);
    const physT=invalidC?null:ops;
-   rows.push({y,value,target,volume,ops:physT,savMWh,remaining:invalidE?null:remaining,cost,cumCap:capKnown?cumCap:null,cumT:tKnown?cumT:null,
+   const bau=market?reOK&&noActE!==null?noActE*rf:null:energy?noActE:intense?noActC/volume:noActC;
+   rows.push({y,value,target,bau,volume,onMWh:invalidOn?null:onMWh,onT,grossBenefit,recurringCost,netBenefit:grossBenefit===null||recurringCost===null?null:grossBenefit-recurringCost,ops:physT,savMWh,remaining:invalidE?null:remaining,cost,cumCap:capKnown?cumCap:null,cumT:tKnown?cumT:null,
      productivity:cost!==null&&cost>0&&physT!==null?1000*physT/cost:null,cumProductivity:capKnown&&tKnown&&cumCap>0?1000*cumT/cumCap:null,
      req,matched,mb,contractDelta,prem,budgetGap:nonneg(p.budget)&&cost!==null?+p.budget-cost:null,gap:target!==null&&value!==null?value-target:null});
  }
@@ -84,7 +93,7 @@ const ref={
  'Thailand':[['I-REC(E) / issuer review','https://irecissuer.egat.co.th/']],
  'Vietnam':[['Direct power purchase / eligibility review','https://en.evn.com.vn/d/en-US/news/Decree-No-572025ND-CP-stipulating-mechanism-for-direct-electricity-purchase-and-sale-between-renewable-energy-generators-and-large-electricity-users-60-163-500575']],
  'Other':[['Document local instrument','https://ghgprotocol.org/scope-2-guidance']]};
-const DEF={base:'',end:'',reduction:'',metric:'absolute',currency:'USD',co2:'',mwh:'',vol0:'',vol1:'',unit:'',budget:'',useRE:false,market:'',instrument:'',factorRef:'',unmatched:'',contract:'',annualMWh:'',proof:false,premium:'',boundaries:false};
+const DEF={base:'',end:'',reduction:'',metric:'absolute',currency:'USD',co2:'',scope1:'',scope2:'',growth:'',mwh:'',vol0:'',vol1:'',unit:'',budget:'',useRE:false,useOnsite:false,onsiteYear:'',onsiteMWh:'',onsiteCapex:'',onsiteOpex:'',onsiteTariff:'',onsiteFactor:'',onsiteReview:false,onsiteFactorReview:false,market:'',instrument:'',factorRef:'',unmatched:'',contract:'',annualMWh:'',proof:false,premium:'',boundaries:false};
 const storage='zerocapex.roadmap.v1';let p={...DEF},schedule={},over={},all=[],ready=false;
 try{const s=JSON.parse(localStorage.getItem(storage)||'null');if(s?.v===1&&typeof s.p==='object'&&s.p){
  for(const k of Object.keys(DEF))if(typeof s.p[k]===typeof DEF[k])p[k]=typeof s.p[k]==='string'?s.p[k].slice(0,240):s.p[k];
@@ -98,15 +107,15 @@ function field(parent,k,label,type='number',options=null,{step='any',min=null,ma
  const l=E('label',label,'zr-field'),i=E(options?'select':'input');i.id='zr-'+k;
  if(options)for(const [v,t] of options){const o=E('option',t);o.value=v;i.append(o);}else{i.type=type;if(type==='number'){i.step=step;if(min!==null)i.min=min;if(max!==null)i.max=max;}else if(type==='text')i.maxLength=240;i.placeholder=placeholder;}
  if(type==='checkbox'){i.checked=p[k]===true;l.classList.add('zr-check');l.prepend(i);}else{i.value=p[k]??'';l.append(i);}
- i.addEventListener(options||type==='checkbox'?'change':'input',()=>{p[k]=type==='checkbox'?i.checked:i.value;if(k==='currency')p[k]=i.value.trim().toUpperCase();if(k==='market'){p.instrument='';p.proof=false;by('zr-proof').checked=false;marketOptions();}if(['instrument','factorRef','unmatched','contract'].includes(k)&&p.proof){p.proof=false;by('zr-proof').checked=false;}
- if(['metric','base','end','useRE'].includes(k))layout();draw();dirty();});parent.append(l);return i;
+ i.addEventListener(options||type==='checkbox'?'change':'input',()=>{p[k]=type==='checkbox'?i.checked:i.value;if(k==='currency')p[k]=i.value.trim().toUpperCase();if(k==='market'){p.instrument='';p.proof=false;by('zr-proof').checked=false;marketOptions();}if(k==='onsiteFactor'&&p.onsiteFactorReview){p.onsiteFactorReview=false;by('zr-onsiteFactorReview').checked=false;}if(['onsiteMWh','onsiteYear'].includes(k)&&p.onsiteReview){p.onsiteReview=false;by('zr-onsiteReview').checked=false;}if(['instrument','factorRef','unmatched','contract'].includes(k)&&p.proof){p.proof=false;by('zr-proof').checked=false;}
+ if(['metric','base','end','useRE','useOnsite','growth'].includes(k))layout();draw();dirty();});parent.append(l);return i;
 }
 const a=section('1. Define a target','Choose one consistent boundary and currency. Monetary intensity should use a comparable, constant-price denominator.'),g=grid(a);
 field(g,'base','Base year','number',null,{step:'1',placeholder:'e.g. 2025'});
 field(g,'end','Target year','number',null,{step:'1',placeholder:'e.g. 2030'});
 field(g,'metric','Target metric','select',[['absolute','Absolute site GHG'],['intensity','GHG intensity'],['electricity','Purchased electricity use'],['market','Contract-adjusted electricity GHG']]);
 field(g,'reduction','Target reduction (%)','number',null,{min:0,max:100});
-field(g,'co2','Base emissions (tCO₂e)','number',null,{min:0});field(g,'mwh','Base purchased electricity (MWh)','number',null,{min:0});
+field(g,'co2','Total base site emissions (tCO₂e)','number',null,{min:0});field(g,'scope1','Base Scope 1 (optional; tCO₂e)','number',null,{min:0});field(g,'scope2','Base Scope 2 (matching basis; tCO₂e)','number',null,{min:0});field(g,'growth','Annual business growth (%) · blank = flat BAU / linear intensity output','number',null,{min:-20,max:100,placeholder:'e.g. 3'});field(g,'mwh','Base purchased electricity (MWh)','number',null,{min:0});
 field(g,'currency','Investment currency','text',null,{placeholder:'USD'});field(g,'budget','Annual upfront budget (optional)','number',null,{min:0});
 field(g,'vol0','Base-year output / spend','number',null,{min:0});field(g,'vol1','Target-year output / spend','number',null,{min:0});field(g,'unit','Denominator unit','text',null,{placeholder:'e.g. tonnes of product or 2025 USD'});
 const b=section('2. Schedule selected actions','Select actions in your shortlist, set their years, then change the dates to compare timing. Several actions can start together. Life, energy and cost assumptions are editable in the shortlist.');
@@ -145,8 +154,11 @@ const batchStatus=E('span','','zr-caption');batch.append(button('Apply to unsche
  let fixed=0;for(const r of all.filter(x=>x.include!==false)){const old=schedule[r.planId];if(!old||(!old.start&&!old.finish&&!old.share)){schedule[r.planId]={...v};fixed++;}}
  batchStatus.textContent=fixed+' unscheduled actions updated; existing schedules kept.';scheduleUI();draw();dirty();
 }),batchStatus);
-const scheduler=E('div',null,'zr-schedule');b.append(scheduler);
-const c=section('3. Renewable electricity','Optional. Set annual procurement AFTER efficiency measures. It changes only the contractual electricity scenario, never physical consumption or location-based emissions.');
+const scheduler=E('div',null,'zr-schedule');b.append(scheduler);const timeline=E('div',null,'studio-timeline');b.append(timeline);
+function moveSchedule(id,start){const v=schedule[id],yrs=asYears(p.base,p.end);if(!v||!yrs.length||!yr(v.start)||!yr(v.finish)||+v.finish<+v.start)return;const d=+v.finish-+v.start;const first=+p.base+1,last=+p.end-d;if(last<first)return;const a=Math.max(first,Math.min(last,start));v.start=String(a);v.finish=String(a+d);scheduleUI();draw();dirty();}
+function timelineUI(){timeline.replaceChildren();const years=asYears(p.base,p.end).slice(1);if(!years.length)return;timeline.append(E('h3','Implementation timeline'),E('p','Drag a scheduled bar to another year, or use the −1 / +1 year buttons (keyboard and mobile). Duration and completion-year share are preserved. Edit the date fields above to change duration.','zr-caption'));const axis=E('div',null,'studio-axis');for(const y of years){if(years.length<=12||y===years[0]||y===years.at(-1)||y%5===0){const tick=E('span',String(y));tick.style.left=((y-years[0])/years.length*100)+'%';axis.append(tick);}}timeline.append(axis);for(const r of all.filter(x=>x.include!==false)){const v=schedule[r.planId]||{},line=E('div',null,'studio-timeline-row'),label=E('strong',r.title),track=E('div',null,'studio-track');line.append(label,track);if(!yr(v.start)||!yr(v.finish)||+v.start<years[0]||+v.finish>years.at(-1)||+v.finish<+v.start){track.append(E('small','Set dates above'));timeline.append(line);continue;}const start=+v.start,finish=+v.finish,bar=E('span',start+'–'+finish,'studio-bar');bar.style.left=((start-years[0])/years.length*100)+'%';bar.style.width=((finish-start+1)/years.length*100)+'%';bar.draggable=true;bar.title=r.title+' · '+start+'–'+finish;bar.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',r.planId);e.dataTransfer.effectAllowed='move';});track.addEventListener('dragover',e=>e.preventDefault());track.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.getData('text/plain')!==r.planId)return;const q=track.getBoundingClientRect();moveSchedule(r.planId,years[0]+Math.floor((e.clientX-q.left)/q.width*years.length));});track.append(bar);const ctr=E('div',null,'studio-shift');const earlier=button('−1 yr',()=>moveSchedule(r.planId,start-1)),later=button('+1 yr',()=>moveSchedule(r.planId,start+1));earlier.disabled=start<=years[0];later.disabled=finish>=years.at(-1);earlier.setAttribute('aria-label','Move '+r.title+' one year earlier');later.setAttribute('aria-label','Move '+r.title+' one year later');ctr.append(earlier,later);line.append(ctr);timeline.append(line);}}
+const c=section('3. Renewable electricity','Optional. Distinguish physically self-consumed on-site generation from off-site contractual procurement. Both are bounded by residual purchased electricity, after efficiency.');
+field(c,'useOnsite','Model self-consumed on-site renewable electricity','checkbox');const onsite=E('div',null,'zr-card');c.append(onsite);onsite.append(E('h4','On-site generation'));const og1=grid(onsite);field(og1,'onsiteYear','Commissioning year','number',null,{step:'1'});field(og1,'onsiteMWh','Self-consumed annual generation (MWh)','number',null,{min:0});field(og1,'onsiteCapex','Upfront investment (same currency; blank unknown)','number',null,{min:0});field(og1,'onsiteOpex','Annual OPEX (blank unknown)','number',null,{min:0});field(og1,'onsiteTariff','Avoided electricity charge per MWh (optional)','number',null,{min:0});field(og1,'onsiteFactor','Displaced purchased electricity factor (tCO₂e/MWh; optional)','number',null,{min:0});field(onsite,'onsiteReview','Self-consumed generation is incremental, attributes retained, not already in the baseline or selected actions; no exported power credit.','checkbox');field(onsite,'onsiteFactorReview','I verified the factor matches the physical boundary, year and inventory basis (no contractual attribute double counting).','checkbox');onsite.append(E('p','Assumes a full year of self-consumed generation from commissioning and constant operation through the target year. No degradation, export revenue or certificate revenue. Model partial year as a separately documented scenario.','zr-caption'));
 field(c,'useRE','Model renewable electricity procurement','checkbox');
 const reg=E('div');c.append(reg);const cg=grid(reg);
 field(cg,'market','Procurement market','select',[['','Choose a market'],...Object.keys(ref).map(k=>[k,k])]);
@@ -172,9 +184,9 @@ function scheduleUI(){
 function annualOverrides(){og.replaceChildren();for(const y of asYears(p.base,p.end).slice(1)){
  const l=E('label',y+' · MWh','zr-field'),i=E('input');i.type='number';i.min=0;i.step='any';i.placeholder='Use default';i.value=over[y]??'';i.addEventListener('input',()=>{over[y]=i.value;draw();dirty();});l.append(i);og.append(l);}}
 function layout(){const intensity=p.metric==='intensity',use=p.useRE||p.metric==='market';
- for(const key of ['unit','vol0','vol1'])by('zr-'+key).parentElement.hidden=!intensity;
- by('zr-co2').parentElement.hidden=!['absolute','intensity'].includes(p.metric);
- by('zr-mwh').parentElement.hidden=!(use||p.metric==='electricity');by('zr-useRE').parentElement.hidden=p.metric==='market';reg.hidden=!use;annualOverrides();}
+ for(const key of ['unit','vol0','vol1'])by('zr-'+key).parentElement.hidden=!intensity||(key==='vol1'&&String(p.growth).trim()!=='');
+ for(const k of ['co2','scope1','scope2'])by('zr-'+k).parentElement.hidden=!['absolute','intensity'].includes(p.metric);
+ onsite.hidden=!p.useOnsite;by('zr-mwh').parentElement.hidden=!(use||p.useOnsite||p.metric==='electricity');by('zr-useRE').parentElement.hidden=p.metric==='market';reg.hidden=!use;annualOverrides();}
 const saveBar=E('div',null,'zr-actions');host.append(saveBar);const state=E('span','Changes stay in this tab until saved.','zr-caption');
 function dirty(){if(ready)state.textContent='Unsaved roadmap changes.';}
 saveBar.append(button('Save roadmap on this device',()=>{by('zp-local-save')?.click();
@@ -184,24 +196,28 @@ saveBar.append(button('Save roadmap on this device',()=>{by('zp-local-save')?.cl
  button('Clear roadmap',()=>{if(!confirm('Clear this roadmap, remove its saved copy and keep your action shortlist?'))return;try{localStorage.removeItem(storage);}catch{state.textContent='Saved roadmap could not be cleared.';return;}p={...DEF};schedule={};over={};for(const k of Object.keys(p)){const inp=by('zr-'+k);if(!inp)continue;if(inp.type==='checkbox')inp.checked=p[k];else inp.value=p[k];}marketOptions();layout();scheduleUI();draw();state.textContent='Roadmap cleared. Your shortlist is unchanged.';}),state);
 function svgGraph(rows,unit){const ns='http://www.w3.org/2000/svg';const S=(t,a,txt)=>{const x=document.createElementNS(ns,t);for(const [k,v] of Object.entries(a))x.setAttribute(k,String(v));if(txt!=null)x.textContent=txt;return x;};
  const sv=S('svg',{viewBox:'0 0 690 210',role:'img','aria-label':'Modeled pathway and straight-line target, '+unit+'. Exact values follow in the data table.',class:'zr-chart'});
- const values=rows.flatMap(r=>[r.value,r.target]).filter(v=>v!==null&&Number.isFinite(v));if(!values.length)return null;
+ const values=rows.flatMap(r=>[r.value,r.target,r.bau]).filter(v=>v!==null&&Number.isFinite(v));if(!values.length)return null;
  const max=Math.max(...values,1e-9),X=i=>76+588*i/(rows.length-1),Y=v=>162-129*v/max;
  for(const f of [0,0.5,1]){const yv=f*max;sv.append(S('line',{x1:76,y1:Y(yv),x2:664,y2:Y(yv),stroke:'#c9d9d4'}),S('text',{x:70,y:Y(yv)+4,'text-anchor':'end','font-size':12,fill:'#445f56'},(yv!==0&&Math.abs(yv)<0.001?fmt(yv):new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(yv))));}
- for(const [key,color,dash] of [['target','#995019','6 4'],['value','#0c6656','none']]){
+ for(const [key,color,dash] of [['bau','#777b95','4 5'],['target','#dc7046','6 4'],['value','#414ae8','none']]){
  let path='',cont=false;for(let i=0;i<rows.length;i++){const v=rows[i][key];if(v===null||!Number.isFinite(v)){cont=false;continue;}path+=(cont?' L':' M')+X(i)+' '+Y(v);cont=true;}sv.append(S('path',{d:path,fill:'none',stroke:color,'stroke-width':3,'stroke-dasharray':dash}));}
  sv.append(S('text',{x:76,y:188,'font-size':13,fill:'#34594d'},rows[0].y),S('text',{x:664,y:188,'text-anchor':'end','font-size':13,fill:'#34594d'},rows.at(-1).y));return sv;
 }
-function draw(){const res=model(p,all,schedule,over);out.replaceChildren();out.append(E('h3','Target pathway'));
+const captured=[];let scenarioNo=1;
+function captureResult(){return {name:'Scenario '+(scenarioNo++),p:JSON.parse(JSON.stringify(p)),schedule:JSON.parse(JSON.stringify(schedule)),over:JSON.parse(JSON.stringify(over)),actions:JSON.parse(JSON.stringify(all)),result:model(p,all,schedule,over)};}
+function report(res){const box=E('section',null,'studio-compare');box.append(E('h3','Scenario comparison & export'),E('p','Capture up to three alternatives. Snapshots freeze assumptions and actions for this tab only; edit the current scenario freely. Compare like-for-like boundaries, currency and target metric.','zr-caption'));const capture=button('Capture current scenario',()=>{captured.push(captureResult());draw();});capture.disabled=captured.length>=3||res.err.length>0;box.append(capture,button('Export planning report (JSON)',()=>{const report={version:1,current:{name:'Current',p,schedule,over,actions:all,result:res},snapshots:captured,warning:'User-input screening scenarios; not verified performance.'};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),ln=E('a');ln.href=url;ln.download='ZeroCapEx-planning-report.json';document.body.append(ln);ln.click();ln.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));box.append(button('Export annual scenarios (CSV)',()=>{const esc=v=>{if(v===null||v===undefined)return '""';let t=String(v);if(typeof v==='string'&&/^[\s]*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};const keys=['y','bau','value','target','gap','ops','cumT','cost','cumCap','grossBenefit','recurringCost','netBenefit','onMWh','onT','remaining','matched','mb','contractDelta','prem'];const lines=[['Scenario','Currency','Metric','Unit',...keys].map(esc).join(',')];for(const v of [{name:'Current',p,result:res},...captured])for(const row of v.result.rows)lines.push([v.name,v.p.currency,v.p.metric,v.result.unit,...keys.map(k=>row[k])].map(esc).join(','));const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'})),a=E('a');a.href=url;a.download='ZeroCapEx-annual-scenarios.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));const grid=E('div',null,'studio-comparison-grid');for(const v of [{name:'Current live scenario',p,result:res},...captured]){const last=v.result.rows.at(-1),card=E('article',null,'studio-compare-card');card.append(E('h4',v.name),E('p',v.p.base+' → '+v.p.end+' · '+v.result.unit+' · '+v.p.currency,'zr-caption'));const valid=v.p.base===p.base&&v.p.end===p.end&&v.p.metric===p.metric&&v.p.currency===p.currency&&String(v.p.unit||'')===String(p.unit||'');if(!valid&&v.name!=='Current live scenario')card.append(E('p','Not directly comparable: horizon, unit or currency differs.','zr-warning'));if(last)for(const [k,z] of [['BAU',fmt(last.bau,3)],['Modeled',fmt(last.value,3)],['Target',fmt(last.target,3)],['Cumulative investment',fmt(last.cumCap)+' '+v.p.currency],['Cumulative physical tCO₂e',fmt(last.cumT)]]){const d=E('div',null,'studio-compare-value');d.append(E('span',k),E('b',z));card.append(d);}if(v.result.partial)card.append(E('p','Partial portfolio; held actions excluded.','zr-caption'));if(v.name!=='Current live scenario')card.append(button('Remove '+v.name,()=>{captured.splice(captured.indexOf(v),1);draw();}));grid.append(card);}box.append(grid);out.append(box);}
+function draw(){const res=model(p,all,schedule,over);timelineUI();out.replaceChildren();out.append(E('h3','Target pathway'));
  if(res.err.length){out.dataset.state='Needs inputs';out.append(E('p',res.err.join(' '),'zr-note'));return;}
  const last=res.rows.at(-1),partial=res.partial;
  out.dataset.state=partial?'Partial portfolio':'Modeled';out.append(E('p',res.included+' of '+res.selected+' selected actions scheduled. '+(res.selected===0?'Baseline-only scenario. ':partial?'Partial portfolio: held actions are excluded. ':'')+'Scenarios are not verified performance.','zr-caption'));
  for(const list of [res.held,res.exceptions,res.reWarn])if(list.length){const d=E('details',null,'zr-warning');d.open=true;d.append(E('summary',list===res.held?'Review excluded actions':list===res.exceptions?'Check the baseline':'Check procurement inputs'));const ul=E('ul');for(const v of list)ul.append(E('li',v));d.append(ul);out.append(d);}
  const metrics=E('div',null,'zr-metrics');out.append(metrics);for(const [k,v] of [[last.y+' modeled',fmt(last.value,4)+' '+res.unit],['Target',fmt(last.target,4)+' '+res.unit],['Gap vs target',last.gap===null?'Not established':fmt(last.gap,4)+' '+res.unit+(last.gap>0?' above':' at / below')],['Cumulative physical yield',fmt(last.cumProductivity)+' kgCO₂e/'+p.currency]]){const d=E('div');d.append(E('small',k),E('b',v));metrics.append(d);}
- const graph=svgGraph(res.rows,res.unit);if(graph)out.append(E('p','Solid teal: modeled pathway · Dashed orange: target · '+res.unit,'zr-caption'),graph);
- const wrap=E('div',null,'zr-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Annual results, scroll horizontally');const tb=E('table');tb.append(E('caption','Annual results · amounts in '+p.currency+' unless noted; — means unknown / not applicable'));const head=E('tr'),hdr=[['y','Year'],['value','Modeled ('+res.unit+')'],['target','Target'],['ops','Physical tCO₂e saved'],['cumT','Cumulative physical tCO₂e'],['savMWh','MWh saved'],['cost','Upfront investment'],['budgetGap','Budget remaining'],['productivity','Annual kgCO₂e / upfront '+p.currency],['cumProductivity','Cumulative kgCO₂e / upfront '+p.currency]];
+ const graph=svgGraph(res.rows,res.unit);if(graph)out.append(E('p','Solid indigo: modeled pathway · Dashed orange: target · Dashed gray: BAU · '+res.unit,'zr-caption'),graph);
+ const wrap=E('div',null,'zr-scroll');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Annual results, scroll horizontally');const tb=E('table');tb.append(E('caption','Annual results · amounts in '+p.currency+' unless noted; — means unknown / not applicable'));const head=E('tr'),hdr=[['y','Year'],['value','Modeled ('+res.unit+')'],['bau','BAU'],['target','Target'],['ops','Physical tCO₂e saved'],['cumT','Cumulative physical tCO₂e'],['savMWh','MWh saved'],['cost','Upfront investment'],['grossBenefit','Gross annual benefit'],['recurringCost','Annual OPEX'],['netBenefit','Annual net benefit (before RE premium)'],['budgetGap','Budget remaining'],['productivity','Annual kgCO₂e / upfront '+p.currency],['cumProductivity','Cumulative kgCO₂e / upfront '+p.currency]];
  if(res.mode==='intensity')hdr.push(['volume','Output / spend ('+p.unit+')']);
+ if(p.useOnsite)hdr.push(['onMWh','On-site MWh self-consumed'],['onT','On-site physical tCO₂e'],['remaining','Residual purchased electricity MWh']);
  if(p.useRE||p.metric==='market')hdr.push(['remaining','Post-efficiency MWh'],['matched','RE MWh matched'],['mb','Contract scenario tCO₂e'],['contractDelta','Contract-only Δ tCO₂e'],['prem','Incremental RE spend']);
- for(const [,h] of hdr){const th=E('th',h);th.scope='col';head.append(th);}const thead=E('thead');thead.append(head);tb.append(thead);const tbody=E('tbody');for(const r of res.rows){const tr=E('tr');for(const [k] of hdr){const el=E(k==='y'?'th':'td',k==='y'?r[k]:fmt(r[k],4));if(k==='y')el.scope='row';tr.append(el);}tbody.append(tr);}tb.append(tbody);wrap.append(tb);out.append(wrap);
+ for(const [,h] of hdr){const th=E('th',h);th.scope='col';head.append(th);}const thead=E('thead');thead.append(head);tb.append(thead);const tbody=E('tbody');for(const r of res.rows){const tr=E('tr');for(const [k] of hdr){const el=E(k==='y'?'th':'td',k==='y'?r[k]:fmt(r[k],4));if(k==='y')el.scope='row';tr.append(el);}tbody.append(tr);}tb.append(tbody);wrap.append(tb);out.append(wrap);report(res);
 }
 document.addEventListener('zc:roadmap-rows',e=>{all=Array.isArray(e.detail)?e.detail:[];scheduleUI();if(hits.length)showHits();draw();});
 marketOptions();layout();scheduleUI();draw();gate.disabled=false;ready=true;document.dispatchEvent(new Event('zc:roadmap-request'));

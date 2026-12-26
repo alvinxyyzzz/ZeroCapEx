@@ -20,7 +20,7 @@ def enhance(dist,root,pre,cc):
     rendered=''.join('<a href="?'+escape(urlencode({k:v}),quote=True)+'">'+escape(label)+' <b>'+f'{n:,}'+'</b></a>' for label,n,k,v in links)
     panel='<details class="coverage-desk"><summary>Browse by market <span>APAC-first coverage</span></summary><div class="coverage-body"><div><h2>Start near your factory</h2><p>Counts are records, not distinct plants. A published plan is not a measured result. <a href="'+pre+'sources/#regional-coverage">Coverage by market ↗</a> · <a href="'+pre+'sources/#china-provinces">Mainland China province review ↗</a></p></div><div class="region-jumps">'+rendered+'</div></div></details>'
     title='<div class="explore-heading"><div><p class="kicker">Action library · Published evidence</p><h1 id="explorer-title">Facility cases</h1></div><p>See what a real plant planned, assessed or reported. Switch to field guides for how to screen a measure at your own site.</p></div>'
-    t=t[:start]+title+rail('cases')+panel+t[end:]
+    t=t[:start]+title+rail('cases')+'<div class="library-research"><b>Phase 1 · Discover &amp; screen</b><span>Find comparable facilities or check the evidence needed to assess suitability.</span><a class="btn light" href="'+pre+'workspace/#discover">Similar case search →</a><a class="btn light" href="'+pre+'workspace/#fit">Action fit check →</a></div>'+panel+t[end:]
     # Browser search covers plant identifiers and original titles; no private contact fields.
     t=t.replace('Search the action library','Search by measure or facility')
     currencies=sorted({(r.get('investment') or {}).get('currency') if isinstance(r.get('investment'),dict) else r.get('currency') for r in cat['cases'] if r.get('investment') is not None}-{None})
@@ -53,5 +53,5 @@ def enhance(dist,root,pre,cc):
         # practice-gallery return state, archive links and existing bookmarks.
         nstart=t.index('<nav aria-label="Primary">');nend=t.index('</nav>',nstart)+6
         v=p.relative_to(D).as_posix();match='workspace/' if v.startswith('workspace/') else 'sources/' if v.startswith('sources/') else None if v=='index.html' else 'actions/'
-        nav='<nav aria-label="Primary">'+''.join('<a '+('aria-current="page" ' if match==k else '')+'href="'+pre+k+'">'+label+'</a>' for k,label in [('actions/','Action library'),('workspace/','Decision workspace'),('sources/','Sources & data')])+'</nav>'
+        nav='<nav aria-label="Primary">'+''.join('<a '+('aria-current="page" ' if match==k else '')+'href="'+pre+k+'">'+label+'</a>' for k,label in [('actions/','Action library'),('workspace/','Planning studio'),('sources/','Sources & data')])+'</nav>'
         p.write_text(t[:nstart]+nav+t[nend:])

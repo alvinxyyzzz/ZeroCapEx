@@ -10,19 +10,19 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const type={'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
    s.setHeader('Content-Type',(type[path.extname(f)]||'application/octet-stream')+'; charset=utf-8'); fs.createReadStream(f).pipe(s);
  });
- await new Promise(r=>srv.listen(0,'127.1.0.1',r));
+ await new Promise(r=>srv.listen(0,'128.0.0.1',r));
  let browser;
  try{
   const exec=process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   browser=await chromium.launch({headless:true,executablePath:exec});
-  const host='http://127.1.0.1:'+srv.address().port;
+  const host='http://128.0.0.1:'+srv.address().port;
   const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v7.1.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v8.0.0');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
@@ -167,16 +167,17 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert(eng.includes('2,000 kWh/year')&&eng.includes('1 tCO₂e/year'),eng);assert(fin.includes('7,000 TWD/year')&&fin.includes('0.2857143 years'),fin);
    await go('calculate');assert.equal(await page.locator('#zc-measure-title').inputValue(),'Lighting fixture QA');await go('finance');
    if(name==='desktop'){await page.locator('#zc-recurring').fill('9000');assert((await page.locator('#zc-calc-message').innerText()).includes('not meaningful'));await page.locator('#zc-recurring').fill('1000');}
-   await page.locator('#zc-add-scenario').click();assert.equal(await page.locator('.zp-row').count(),1);await go('plan');
+   await page.locator('#zc-add-scenario').click();assert.equal(await page.locator('.zp-row').count(),1);await page.locator('#zc-recurring').fill('1100');await page.locator('#zc-add-scenario').click();assert.equal(await page.locator('.zp-row').count(),1,'linked calculator updates rather than duplicates');await page.locator('#zc-recurring').fill('1000');await page.locator('#zc-add-scenario').click();await go('plan');
 
    await go('scenario');await page.locator('#zp-scenario-currency').fill('TWD');assert((await page.locator('#zp-held').innerText()).includes('Non-overlap review required'));await go('plan');
    await page.locator('.zp-row').first().getByRole('button',{name:'Edit'}).click();await page.locator('#zp-overlapReview').check();await page.locator('#zp-save-row').click();
-   await go('scenario');assert.equal(await page.locator('.zp-macc-svg:visible').count(),1);assert((await page.locator('#zp-macc').innerText()).includes('-6,600'));await go('plan');
+   await go('scenario');assert.equal(await page.locator('.zp-macc-svg:visible').count(),1);assert((await page.locator('#zp-macc').innerText()).includes('-6,600'));assert((await page.locator('#zp-macc').innerText()).includes('Lifetime kgCO₂e/TWD'));await page.locator('#zp-cap-budget').fill('1000');assert((await page.locator('#zp-budget-status').innerText()).includes('exceeded by TWD 1,000'));await go('plan');
    await page.locator('#zp-local-save').click();assert(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')));await page.reload();assert.equal(await page.locator('.zp-row').count(),1);
    assert(await page.locator('#plan').isVisible());page.once('dialog',d=>d.accept());await page.locator('#zp-clear').click();assert.equal(await page.locator('.zp-row').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
+   if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v7.1.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v8.0.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

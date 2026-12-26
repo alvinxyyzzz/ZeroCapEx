@@ -25,3 +25,11 @@ x=run(p,[{...r,emissionT:-8}]);a.equal(f(x,2027).value,1004);a.equal(f(x,2027).p
 const many=Array.from({length:20},(_,i)=>({...r,planId:'z-'+i,emissionT:1,energyKwh:1000,life:12})),sch=Object.fromEntries(many.map((v,i)=>[v.planId,{start:2026+i%2,finish:2026+i%2,share:100}]));
 x=run(p,many,sch);a.equal(x.included,20);a.equal(f(x,2026).ops,10);a.equal(f(x,2027).ops,20);sch['z-0']={start:2029,finish:2030,share:0};x=run(p,many,sch);a.equal(f(x,2026).ops,9);a.equal(f(x,2027).ops,19);
 console.log('Roadmap: commissioning/lifetimes, shifted 20-action portfolio, budgets and currency, null vs zero, overlap, physical vs contractual RE, annual overrides, intensity denominator and target: PASS.');
+
+x=run({...p,growth:3});a.ok(Math.abs(f(x,2030).bau-1000*Math.pow(1.03,5))<1e-8);a.equal(f(x,2030).target,800);a.ok(Math.abs(f(x,2027).value-(1000*1.03*1.03-20))<1e-8);
+x=run({...p,co2:'',scope1:400,scope2:600,growth:0});a.equal(f(x,2025).value,1000);a.ok(run({...p,scope1:300,scope2:500}).err.length);a.ok(run({...p,growth:101}).err.length);
+const onsite={...p,useOnsite:true,onsiteYear:2027,onsiteMWh:100,onsiteCapex:1000,onsiteOpex:20,onsiteTariff:5,onsiteFactor:.5,onsiteReview:true,onsiteFactorReview:true};
+x=run(onsite);a.equal(f(x,2027).onMWh,100);a.equal(f(x,2027).ops,70);a.equal(f(x,2027).value,930);a.equal(f(x,2027).cost,1350);
+x=run({...re,...onsite,metric:'market'});a.equal(f(x,2027).remaining,1050);a.equal(f(x,2027).mb,480);
+x=run({...onsite,onsiteMWh:1300});a.equal(f(x,2027).value,null);a.ok(x.reWarn.length);a.ok(run({...onsite,onsiteReview:false}).err.length);
+console.log('Compound BAU, compatible Scope 1+2, on-site physical reduction, residual off-site RE, cost and no duplicate matching PASS');

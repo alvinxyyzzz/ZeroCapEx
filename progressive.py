@@ -64,11 +64,11 @@ def split(dist,root,pre):
  </section>
  <section class="home-signal shell" aria-label="Library coverage"><div><strong>{count:,}</strong><span>published action records</span></div><div><strong>{country_count}</strong><span>source markets</span></div><div><strong>{manifest['counts']['practiceBriefs']}</strong><span>field guides</span></div><p>Most records are US assessments. Counts represent records, not distinct factories. <a href="{ep}sources/">Coverage &amp; source limits ↗</a></p></section>
  <section class="shell decision-story" aria-labelledby="story-title">
-  <div class="story-intro"><p class="home-kicker">01 / THE PRODUCT</p><h2 id="story-title">From evidence<br><em>to execution.</em></h2><p>Three questions, one connected workflow. A source number is not your forecast.</p></div>
+  <div class="story-intro"><p class="home-kicker">PHASE 1 → PHASE 2 / THE PRODUCT</p><h2 id="story-title">From evidence<br><em>to execution.</em></h2><p>Three questions, one connected workflow. A source number is not your forecast.</p></div>
   <ol class="decision-thread">
     <li><div class="thread-top">{small_icon("find")}<span>01 / FIND</span></div><strong>What has worked elsewhere?</strong><p>Explore published cases by country, equipment and reported economics.</p><a href="{ep}actions/">Action library →</a></li>
     <li><div class="thread-top">{small_icon("screen")}<span>02 / SCREEN</span></div><strong>Could it work here?</strong><p>Identify the data, constraints and technical review your facility needs.</p><a href="{ep}practices/">Field guides →</a></li>
-    <li><div class="thread-top">{small_icon("plan")}<span>03 / PLAN</span></div><strong>What should go first?</strong><p>Compare local costs, MACC, year-by-year targets and renewable electricity.</p><a href="{ep}workspace/#roadmap">Decision workspace →</a></li>
+    <li><div class="thread-top">{small_icon("plan")}<span>03 / PLAN</span></div><strong>What should go first?</strong><p>Compare local costs, MACC, year-by-year targets and renewable electricity.</p><a href="{ep}workspace/#roadmap">Planning studio →</a></li>
   </ol>
  </section>
  <section class="shell feature-field"><div class="field-intro"><p class="home-kicker">02 / EVIDENCE IN THE WILD</p><h2>Small changes.<br>Real evidence.</h2><p>Every published number has a source and boundary. Start with a reported repair, not a promise of savings.</p></div>
