@@ -10,12 +10,12 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    const type={'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
    s.setHeader('Content-Type',(type[path.extname(f)]||'application/octet-stream')+'; charset=utf-8'); fs.createReadStream(f).pipe(s);
  });
- await new Promise(r=>srv.listen(0,'128.0.0.1',r));
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));
  let browser;
  try{
   const exec=process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   browser=await chromium.launch({headless:true,executablePath:exec});
-  const host='http://128.0.0.1:'+srv.address().port;
+  const host='http://127.0.0.1:'+srv.address().port;
   const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
    const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];
