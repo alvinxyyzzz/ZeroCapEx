@@ -22,7 +22,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.2.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.2.1');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
@@ -223,7 +223,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v9.2.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v9.2.1 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){

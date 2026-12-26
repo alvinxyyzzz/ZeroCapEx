@@ -4,7 +4,7 @@ def markup(pre):
 <section class="decision-panel calc-panel" id="calculate" aria-labelledby="engineering-title">
  <div class="kicker">CALCULATORS / ENERGY &amp; CARBON</div><h2 id="engineering-title">Energy &amp; carbon calculator</h2>
  <p>Compare annual electricity or fuel/thermal energy across the same equipment boundary and equivalent service or production. Enter your own measured values or scenario assumptions; historical case savings are not site predictions.</p>
- <form id="zc-calc-form" class="calc-form" novalidate>
+ <p class="small-note" id="zc-linked-context" hidden></p><form id="zc-calc-form" class="calc-form" novalidate>
  <label>Evidence mode<select id="zc-evidence-mode"><option value="quick">Quick screening · user estimates</option><option value="engineering">Engineering assessment · documented inputs</option></select></label><p class="small-note">Both use transparent equations. Quick estimates are assumptions, not verified values; use documented comparable inputs for an engineering assessment.</p><label>Screening method<select id="zc-method"><option value="energy">Annual metered or scenario electricity</option><option value="lighting">Lighting operating-hours scenario</option><option value="air">Compressed-air electricity scenario</option><option value="thermal">Fuel / steam / thermal energy comparison</option></select></label>
  <label>Measure name<input id="zc-measure-title" type="text" maxlength="120" placeholder="e.g. Lighting schedule"></label>
  <label>Boundary and measurement notes<input id="zc-boundary" type="text" maxlength="400" placeholder="Equipment, period, production, source"></label>
@@ -32,7 +32,7 @@ def markup(pre):
  <form id="zc-finance-form" class="calc-form" novalidate><div class="calc-grid">
  <label>Equipment CAPEX<input id="zc-equipment" type="number" min="0" step="any" placeholder="Unknown"></label>
  <label>Other upfront costs<input id="zc-other" type="number" min="0" step="any" placeholder="Unknown"></label>
- <label>Other annual benefits (excluding electricity)<input id="zc-benefits" type="number" min="0" step="any" placeholder="Unknown"></label>
+ <label>Other annual benefits (excluding the energy charge above)<input id="zc-benefits" type="number" min="0" step="any" placeholder="Unknown"></label>
  <label>Additional annual recurring costs<input id="zc-recurring" type="number" min="0" step="any" placeholder="Unknown"></label>
  <label>Measure lifetime (years, for later analysis)<input id="zc-life" type="number" min="0.01" max="100" step="any" placeholder="Optional"></label>
  <label>Overlap group (optional)<input id="zc-overlap" type="text" maxlength="80" placeholder="e.g. Line A lighting"></label></div>

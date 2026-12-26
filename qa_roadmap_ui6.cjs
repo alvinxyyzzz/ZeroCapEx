@@ -32,6 +32,18 @@
  await pickerPage.getByRole('button',{name:'Edit',exact:true}).first().click();
  for(const id of ['energyKwh','emissionT','equipmentCapex','otherCapex'])a.equal(await pickerPage.locator('#zp-'+id).inputValue(),'');
  a((await pickerPage.locator('#zp-source').inputValue()).includes('cases/in-cond-ca01/'));await pickerPage.locator('#zp-cancel').click();
+ await pickerPage.getByRole('button',{name:'Quantify',exact:true}).click();await pickerPage.locator('#calculate:visible').waitFor();
+ a.equal(await pickerPage.locator('#zc-method').inputValue(),'air');a((await pickerPage.locator('#zc-linked-context').innerText()).includes('same Action Plan row'));
+ for(const [k,v] of Object.entries({base:'2000',after:'1000',tariff:'4',factor:'.5'}))await pickerPage.locator('#zc-'+k).fill(v);
+ await pickerPage.locator('#zc-matched').check();await pickerPage.locator('#calculator-tabs a[href="#finance"]').click();
+ for(const [k,v] of Object.entries({equipment:'500',other:'0',benefits:'0',recurring:'0',life:'5'}))await pickerPage.locator('#zc-'+k).fill(v);
+ await pickerPage.locator('#zc-add-scenario').click();a.equal(await pickerPage.locator('#zp-list .zp-row').count(),1);
+ await pickerPage.evaluate(()=>{location.hash='plan'});await pickerPage.locator('#plan:visible').waitFor();
+ a(await pickerPage.getByRole('link',{name:'Original evidence'}).isVisible());
+ await pickerPage.getByRole('button',{name:'Edit',exact:true}).click();
+ a.equal(await pickerPage.locator('#zp-energyKwh').inputValue(),'1000');a.equal(await pickerPage.locator('#zp-emissionT').inputValue(),'0.5');
+ a((await pickerPage.locator('#zp-source').inputValue()).includes('cases/in-cond-ca01/'));await pickerPage.locator('#zp-cancel').click();
+
  const man=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),pack=JSON.parse(fs.readFileSync(path.join(root,man.assets['extra-search.json'].filename)));
  const x=pack.rows[0],v=k=>{const y=x[pack.columns.indexOf(k)];return pack.dictionary[k]?pack.dictionary[k][y]:y;};
  const id=v('id'),bucket=v('bucket'),slug=id.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,140);

@@ -42,14 +42,39 @@ function render(){
 }
 el('method').addEventListener('change',()=>{fields();render()});el('thermal-basis').addEventListener('change',()=>{fields();render()});
 [el('calc-form'),el('finance-form')].forEach(form=>{form.addEventListener('submit',e=>{e.preventDefault();render()});form.addEventListener('input',render);form.addEventListener('change',render)});
-let linkedPlanId=null;
-el('calc-reset').onclick=()=>{linkedPlanId=null;el('add-scenario').textContent='Add scenario to action plan →';el('calc-form').reset();el('finance-form').reset();fields();render()};
+let linkedPlanId=null,linkedAction=null,calculatorDirty=false;
+const put=(id,value)=>{el(id).value=value??'';};
+for(const f of [el('calc-form'),el('finance-form')])f.addEventListener('input',()=>{calculatorDirty=true});
+function linkMessage(){const n=el('linked-context');if(!n)return;n.hidden=!linkedAction;n.textContent=linkedAction?'Quantifying an existing action: '+linkedAction.title+'. This updates the same Action Plan row; its original evidence is retained. Unknown calculated fields keep any existing values.':'';}
+el('calc-reset').onclick=()=>{linkedPlanId=null;linkedAction=null;calculatorDirty=false;linkMessage();el('add-scenario').textContent='Add scenario to action plan →';el('calc-form').reset();el('finance-form').reset();fields();render()};
+d.addEventListener('zc:link-action',ev=>{
+ const r=ev.detail;if(!r||!r.planId||!r.title){ev.preventDefault();return;}
+ if(linkedPlanId===r.planId)return;
+ if(calculatorDirty&&!confirm('Switching actions clears the current uncommitted calculator inputs. Continue?')){ev.preventDefault();return;}
+ el('calc-form').reset();el('finance-form').reset();
+ linkedPlanId=r.planId;linkedAction={...r};calculatorDirty=false;
+ put('measure-title',r.title);const sys=String(r.system||'').toLowerCase();
+ if(/compressed air|air compressor/.test(sys))put('method','air');
+ else if(/lighting/.test(sys))put('method','lighting');
+ else if(/steam|boiler|thermal|fuel oil|natural gas/.test(sys))put('method','thermal');
+ if(r.currency&&[...el('currency').options].some(o=>o.value===r.currency))put('currency',r.currency);
+ for(const [id,v] of Object.entries({equipment:r.equipmentCapex,other:r.otherCapex,recurring:r.recurringCost,life:r.life,overlap:r.overlap}))put(id,v);
+ el('add-scenario').textContent='Update linked action →';linkMessage();fields();render();
+});
 el('add-scenario').onclick=()=>{
  const {x,e,f,error}=render();if(error)return;const title=txt('measure-title');if(!title){el('calc-message').textContent='Name this measure before adding it.';el('measure-title').focus();return;}
+ if(linkedAction&&['equipmentCapex','otherCapex','annualBenefit','recurringCost'].some(k=>linkedAction[k]!==null&&linkedAction[k]!==undefined)&&linkedAction.currency!==x.currency){el('calc-message').textContent='Existing monetary amounts have a different or missing currency. Edit the action currency and amounts explicitly in Action Plan before converting this scenario.';return;}
  if(!linkedPlanId)linkedPlanId=globalThis.crypto?.randomUUID?.()||('zc'+Date.now().toString(36)+Math.random().toString(36).slice(2));
- d.dispatchEvent(new CustomEvent('zc:upsert-measure',{detail:{planId:linkedPlanId,title,system:x.method==='thermal'?(x.carrier||'Fuel / steam / thermal'):({energy:'Electricity',lighting:'Lighting',air:'Compressed air'})[x.method],source:x.evidenceMode==='engineering'?'User-supplied engineering inputs (not independently verified)':'User-supplied screening scenario',notes:(txt('boundary')||'Boundary not documented')+' | '+notes[x.method]+(x.method==='thermal'?' | Thermal energy change: '+(e.resourceKwh??'unknown')+' kWh/year; carrier: '+(x.carrier||'not specified')+'; conversion basis: '+(x.thermalBasis==='quantity'?(x.conversion??'unknown')+' kWh/'+(x.quantityUnit||'?'):'direct energy input'):'')+' | Tariff reference: '+(txt('tariff-source')||'Not documented')+' | Factor reference/year/basis: '+(txt('factor-source')||'Not documented'),energyKwh:e.energyKwh,emissionT:e.emissionT,currency:x.currency,equipmentCapex:x.equipment,otherCapex:x.other,annualBenefit:f.annualBenefit,recurringCost:x.recurring,life:x.life,overlap:txt('overlap')}}));
+ const calcDetail={planId:linkedPlanId,title,system:x.method==='thermal'?(x.carrier||'Fuel / steam / thermal'):({energy:'Electricity',lighting:'Lighting',air:'Compressed air'})[x.method],source:x.evidenceMode==='engineering'?'User-supplied engineering inputs (not independently verified)':'User-supplied screening scenario',notes:(txt('boundary')||'Boundary not documented')+' | '+notes[x.method]+(x.method==='thermal'?' | Thermal energy change: '+(e.resourceKwh??'unknown')+' kWh/year; carrier: '+(x.carrier||'not specified')+'; conversion basis: '+(x.thermalBasis==='quantity'?(x.conversion??'unknown')+' kWh/'+(x.quantityUnit||'?'):'direct energy input'):'')+' | Tariff reference: '+(txt('tariff-source')||'Not documented')+' | Factor reference/year/basis: '+(txt('factor-source')||'Not documented'),energyKwh:e.energyKwh,emissionT:e.emissionT,currency:x.currency,equipmentCapex:x.equipment,otherCapex:x.other,annualBenefit:f.annualBenefit,recurringCost:x.recurring,life:x.life,overlap:txt('overlap')};
+ if(linkedAction){
+   const prior=linkedAction;calcDetail.system=prior.system||calcDetail.system;calcDetail.source=prior.source||calcDetail.source;
+   const prefix=String(prior.notes||'').split(' | Calculator assessment: ')[0];calcDetail.notes=(prefix?prefix+' | Calculator assessment: ':'')+calcDetail.notes;
+   for(const k of ['energyKwh','emissionT','equipmentCapex','otherCapex','annualBenefit','recurringCost','life'])if(calcDetail[k]===null&&prior[k]!==null&&prior[k]!==undefined)calcDetail[k]=prior[k];
+ }
+ d.dispatchEvent(new CustomEvent('zc:upsert-measure',{detail:calcDetail}));calculatorDirty=false;
  el('add-scenario').textContent='Update linked action →';el('calc-message').textContent='Linked action updated. MACC and Roadmap use the same row; review overlap after changes. Unknown values remain blank.';
 };
+d.addEventListener('zc:roadmap-rows',ev=>{if(!linkedAction||!Array.isArray(ev.detail))return;const found=ev.detail.find(x=>x.planId===linkedPlanId);if(found){linkedAction={...found};linkMessage();}else{linkedAction=null;linkedPlanId=null;linkMessage();el('add-scenario').textContent='Add scenario to action plan →';}});
 d.addEventListener('zc:choose-method',e=>{const m=typeof e.detail==='string'?e.detail:e.detail?.method;const map={AIR_LEAK:'air',LIGHT_HOURS:'lighting'};if(map[m]){el('method').value=map[m];fields();render()}});
 fields();render();
 
