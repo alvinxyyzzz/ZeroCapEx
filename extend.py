@@ -96,7 +96,7 @@ with zipfile.ZipFile(D/'releases/full-release.zip','a',zipfile.ZIP_DEFLATED) as 
  if (B/'uk-extra.json').is_file():z.write(B/'uk-extra.json','supplements/uk-extra.json')
  z.writestr('README-ZeroCapEx-current.txt',f'Full ZeroCapEx evidence release: {total:,} unique records. Read the original main catalog + expanded/cases-extra-* + supplements/uk-extra.json + supplements/regional.json. Distinct stage and cost coverage; regional planned actions are not verified or zero-cost. Retain all original attribution and licenses. A displayed recommendation can be unimplemented or estimated.')
 manifest['currentFeaturedCardCount']=len(C);manifest['currentTotalCardCount']=total;manifest['currentCoverage']=cc;manifest['countsNote']='Legacy source snapshot counts exclude regional supplements. currentTotalCardCount and currentCoverage include admitted source-attributed regional measures.';put('releases/expanded-index.json',js(manifest))
-M.update({'version':'2.2','interfaceVersion':'9.3.0','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
+M.update({'version':'2.2','interfaceVersion':'9.3.1','counts':dict(M['counts'],fullActions=total,extraActions=len(extras),htmlArchiveBlocks=len(cnt)),'fullCoverage':cc,'fullReleaseZipSha256':hashlib.sha256((D/'releases/full-release.zip').read_bytes()).hexdigest(),'fullCorpusNavigation':'Featured cases have individual static URLs; other records have permanent anchored HTML URLs in deterministic archive blocks.'});put('manifest.json',js(M))
 print(f'Extended search: {total} = {len(C)} + {len(extras)}; stable static blocks {len(cnt)}; compact index {(D/"extra-search.json").stat().st_size} bytes')
 
 
@@ -159,7 +159,7 @@ release_inputs=sorted([p for p in B.iterdir() if p.is_file() and p.suffix in ('.
 release=hashlib.sha256(b''.join(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest() for p in release_inputs)).hexdigest()[:20]
 marker='<meta name="zc-build" content="'+release+'"><meta name="zc-root" content="'+esc(pre)+'">'
 bootstrap='<script>'+(B/'canonical-entry.js').read_text()+'</script>'
-put('current-release.json',js({'build':release,'interfaceVersion':'9.3.0'}))
+put('current-release.json',js({'build':release,'interfaceVersion':'9.3.1'}))
 shutil.copyfile(B/'latest-page.js',D/'latest-page.js')
 for file in D.rglob('*.html'):
     content=file.read_text()
@@ -173,7 +173,7 @@ for file in D.rglob('*.html'):
 # Previously shared launch link forwards to the one current canonical product;
 # no duplicate application, old UI or second set of data.
 target=pre
-redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v9.3.0</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v9.3.0</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
+redirect='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Open ZeroCapEx v9.3.1</title><link rel="canonical" href="'+esc(root+'/')+'"><link rel="icon" href="'+pre+assets['icon.svg']['filename']+'"><link rel="stylesheet" href="'+pre+assets['style.css']['filename']+'"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><main class="shell main narrow"><h1>ZeroCapEx v9.3.1</h1><p><a class="btn" href="'+esc(target)+'">Open the current website</a></p></main></body></html>'
 put('launch-v3-1/index.html',redirect)
 removed=0
 for n,a in assets.items():
@@ -181,7 +181,7 @@ for n,a in assets.items():
     if legacy.is_file():
         removed+=legacy.stat().st_size
         legacy.unlink()
-M['interfaceVersion']='9.3.0'
+M['interfaceVersion']='9.3.1'
 M['phase2']={'status':'public free beta','modules':['Action Plan Manager (shared)','Calculator Hub (energy/carbon, thermal and economics)','MACC & investment efficiency','Roadmap & scenarios (growth, schedule, on-site/off-site RE, export)'],'phase1Research':['Similar Case Finder','Action Fit Screening'],'url':root+'/workspace/','userData':'local browser only; explicit save or export','limitations':'Screening scenarios, no verification or site recommendation'}
 M['build']=release
 audit9={'records':len(C+extras),'byCountry':dict(cc),'recordType':dict(Counter(r['recordType'] for r in C+extras)),'systemTags':dict(Counter(x for r in C+extras for x in r['systemFamilies'])),'equipmentTags':dict(Counter(x for r in C+extras for x in r['equipmentTags'])),'resourceCarriers':dict(Counter(x for r in C+extras for x in r['resourceCarriers'])),'paybackPointOrUpperBound':sum(r.get('paybackYears') is not None or r.get('paybackUpperBoundYearsExclusive')==1 for r in C+extras),'investmentPointValue':sum(r.get('investment') is not None for r in C+extras),'translatedTitles':sum(bool(r.get('originalTitle')) for r in C),'newRecordsByCountry':dict(Counter(r['country'] for r in json.loads((B/'data/acquisition9.json').read_text())['cases'])),'note':'Multiple equipment/energy tags are permitted; records are not unique plants. Counts are deterministic classifications, not human adjudication of every record.'}

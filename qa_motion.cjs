@@ -18,15 +18,15 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
   const host='http://127.0.0.1:'+srv.address().port;
   const stats=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).counts,fmt=n=>n.toLocaleString('en-US');
   for(const [name,w,h,reduce] of [['desktop',1440,850,false],['phone',390,844,false],['reduced',1280,800,true]]){
-   const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:reduce?'reduce':'no-preference'}),errors=[];const showFilters=async()=>{const t=page.locator('#filter-toggle');if(await t.isVisible()&&await t.getAttribute('aria-expanded')==='false')await t.click();};
+   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:name==='phone',reducedMotion:reduce?'reduce':'no-preference'}),errors=[];const showFilters=async()=>{const t=page.locator('#filter-toggle');if(await t.isVisible()&&await t.getAttribute('aria-expanded')==='false')await t.click();};
    page.on('pageerror',e=>errors.push(e.message));
    const homeIndexReads=[];page.on('request',r=>{if(/(?:search-index|extra-search|catalog)\./.test(r.url()))homeIndexReads.push(r.url())});
    await page.goto(host+base);
-   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.3.0');
+   assert.equal(await page.locator('.header-release').innerText(),'Open library · v9.3.1');
    assert.equal(await page.locator('#filters').count(),0);
    assert.equal(await page.locator('.decision-thread li').count(),3);
    assert.equal(await page.locator('.hero-instrument svg').count(),1);
-   assert.equal(await page.locator('.station-links a').count(),3);
+   assert.equal(await page.locator('.station-links button').count(),3);
    assert.equal(await page.locator('.decision-thread .pixel-icon').count(),3);
    assert.equal(await page.locator('.decision-thread a').count(),3);
    assert.equal(await page.locator('.home-signal strong').first().innerText(),fmt(stats.fullActions));
@@ -40,14 +40,35 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.deepEqual(before,after,'Intro shifts layout');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(homeIndexReads,[],'Homepage does not load data indexes');
-   if(name==='desktop'){await page.locator('.station-links [data-station=air]').hover();await page.waitForFunction(()=>{const n=document.querySelector('.pip-travel');return n&&new DOMMatrix(getComputedStyle(n).transform).m41<-20;});}
-   await page.getByRole('link',{name:/01 Air compressor/}).click();
-   await page.waitForURL(u=>u.pathname===base+'actions/'&&u.searchParams.get('equipmentTag')==='Air compressor');
-   await page.waitForFunction(n=>document.querySelector('#filters')?.dataset.libraryReady===String(n),stats.fullActions);
-   assert.equal(new URL(page.url()).searchParams.get('library'),null);
-   assert.equal(await page.locator('#equipmentTag').inputValue(),'Air compressor');
-   await page.goBack();await page.locator('.hero-instrument').waitFor();
-   assert.equal(new URL(page.url()).pathname,base);
+   // The hero is an actual local toy: all switches, the visible graphics and Pip
+   // change without fetching evidence, navigating or creating a history entry.
+   const scene=page.locator('.pixel-console'),dialogue=scene.locator('.pip-dialogue'), historyBefore=await page.evaluate(()=>history.length);
+   const trigger=async el=>{if(name==='phone')await el.tap();else if(reduce)await el.press('Space');else await el.click();};
+   const actors={air:['open','sealed','Sealed','.air-puff','.air-patch',-46],heat:['idle','lit','Firing',null,'.boiler-flame',8],light:['on','off','Off','.lamp-cone',null,65]};
+   for(const [key,[first,next,word,hidden,shown,x]] of Object.entries(actors)){
+    const btn=scene.locator('button[data-station="'+key+'"]');
+    assert.equal(await scene.getAttribute('data-'+key),first);
+    assert((await btn.boundingBox()).height>=44);
+    await trigger(btn);
+    assert.equal(await scene.getAttribute('data-'+key),next);assert.equal(await scene.getAttribute('data-selected'),key);
+    assert.equal(await btn.getAttribute('aria-pressed'),String(key!=='light'));assert.equal(await btn.locator('.station-state').innerText(),word);
+    assert(await dialogue.innerText());if(hidden)assert(!await scene.locator(hidden).isVisible());if(shown)assert(await scene.locator(shown).isVisible());
+    await page.waitForFunction(expected=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.pip-travel')).transform).m41-expected)<1,x);
+    if(key==='air')assert(await scene.locator('.pip-wrench').isVisible());
+    if(key==='heat')assert(await scene.locator('.pip-fire').isVisible());
+    if(key==='light')assert(await scene.locator('.pip-bulb').isVisible());
+    if(reduce){assert.equal(await scene.locator('.pip-action').evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await scene.locator('.pip-travel').evaluate(e=>getComputedStyle(e).transitionDuration),'0s');}
+   }
+   assert.equal(await scene.getAttribute('data-air'),'sealed');assert.equal(await scene.getAttribute('data-heat'),'lit');
+   for(const [key,[first]] of Object.entries(actors)){
+    const btn=scene.locator('button[data-station="'+key+'"]');await trigger(btn);assert.equal(await scene.getAttribute('data-'+key),first);
+   }
+   const bay=scene.locator('.station-air > rect').first();
+   if(name==='phone')await bay.tap({position:{x:4,y:3}});else await bay.click({position:{x:4,y:3}});
+   assert.equal(await scene.getAttribute('data-air'),'sealed');assert.equal(await scene.locator('.station-state').first().innerText(),'Sealed');
+   assert.equal(page.url(),host+base);assert.equal(await page.evaluate(()=>history.length),historyBefore);
+   assert.deepEqual(homeIndexReads,[]);assert.deepEqual(errors,[]);
+   console.log(name,'local pixel-factory: all station states, artwork hotspot, Pip movement, history and accessibility PASS');
    assert.equal(await page.locator('#opening-replay').count(),0);if(!reduce){await page.locator('header .brand').click();assert(await page.locator('#opening-skip').isVisible());await page.keyboard.press('Escape');assert(!await page.locator('#opening-skip').isVisible());await page.reload();await page.waitForFunction(()=>document.documentElement.classList.contains('opening-active'));await page.locator('#opening-skip').click();}else{await page.locator('header .brand').click();assert(!await page.locator('#opening-skip').isVisible());}
    const cta=page.getByRole('link',{name:'Explore action plans'});
    await cta.click();
@@ -223,7 +244,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert.equal(await page.evaluate(()=>localStorage.getItem('zerocapex.actionPlan.v1')),null);
    if(name==='desktop'){await go('calculate');await page.locator('#zc-method').selectOption('thermal');await page.locator('#zc-thermal-basis').selectOption('quantity');for(const [k,v] of Object.entries({'measure-title':'QA boiler','carrier':'Test gas','quantity-unit':'Nm3','conversion':'10','base':'1000','after':'800','tariff':'.1','factor':'.2'}))await page.locator('#zc-'+k).fill(v);await page.locator('#zc-matched').check();const thermal=await page.locator('#zc-eng-result').innerText();assert(thermal.includes('2,000 kWh/year')&&thermal.includes('0.4 tCO₂e/year'),thermal);}
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'workspace horizontal scroll');assert.deepEqual(errors,[]);
-   console.log(name,'v9.3.0 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
+   console.log(name,'v9.3.1 focused steps, history, state, snapshot, case search, screening, scenario, MACC, local save/clear PASS');
    await page.close();
   }
   for(const w of [320,768]){
@@ -239,7 +260,7 @@ const {chromium}=(()=>{try{return require('playwright-core')}catch{return requir
    assert((await p.locator('#zc-fit-form').innerText()).includes('outside the two initial fit-screening paths'));
    console.log('Workspace reflow '+w+'px and practice context: PASS');await p.close();
   }
-  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert.equal(await p.locator('.decision-thread li:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),stats.practiceBriefs); assert(!await p.locator('#practice-discover').isVisible());
+  const p=await browser.newPage({javaScriptEnabled:false});await p.goto(host+base);assert(!await p.locator('.station-board').isVisible());assert(await p.locator('.factory-art').isVisible());assert.equal(await p.locator('.decision-thread li:visible').count(),3);assert(!await p.locator('#opening-skip').isVisible());await p.getByRole('link',{name:'Explore action plans'}).click();assert.equal(new URL(p.url()).pathname,base+'actions/');await p.goto(host+base+'practices/');assert.equal(await p.locator('.practice-card:visible').count(),stats.practiceBriefs); assert(!await p.locator('#practice-discover').isVisible());
   console.log('no-JS: all linked guides remain available');
   await p.goto(host+base+'workspace/');const forms=p.locator('main form');
   assert((await forms.count())>=5);
