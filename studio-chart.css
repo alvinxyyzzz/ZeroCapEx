@@ -15,3 +15,17 @@
 @media(hover:hover) and (pointer:fine){:where(main) :is(.btn,.dw-step,.studio-subnav a,.lead-button,summary):hover{outline:1px solid #7f85ae;outline-offset:1px}.zc94-mark:hover .zc94-bar{opacity:1;stroke:#17194e;stroke-width:1.5}.zc94-mark:hover .zc94-guide{opacity:.65}}
 @media(prefers-reduced-motion:no-preference){:where(main) :is(.btn,.dw-step,.studio-subnav a,.lead-button,summary){transition:background-color .16s ease-out,border-color .16s ease-out,box-shadow .16s ease-out,color .16s ease-out}.zc94-guide,.zc94-point{transition:opacity .15s,fill .15s}.zc94-inspector select:focus-visible{box-shadow:0 0 0 3px #d9ddff}}
 @media (pointer:coarse){.studio-shift button,.studio-subnav a,.zc94-inspector select{min-height:44px}}
+
+/* Roadmap instrument. The translucent delta is model-to-BAU, not uncertainty. */
+.zc95-roadplot{background:linear-gradient(180deg,#fff 0%,#f9f9fc 100%);border-color:#c7c9d6;border-radius:9px}
+.zc95-key{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.1rem;padding:.75rem .85rem .35rem;font:650 .77rem/1.35 system-ui,sans-serif;color:#3d4053}
+.zc95-key span{display:inline-flex;align-items:center;gap:.37rem}
+.zc95-key span::before{content:"";width:1.35rem;border-top:3px solid #414bc4}
+.zc95-key .zc95-key-target::before{border-top:2px dashed #b44f24}.zc95-key .zc95-key-bau::before{border-top:2px dotted #606675}
+.zc95-delta{fill:#6b76dc;fill-opacity:.15;stroke:none;pointer-events:none}
+.zc95-line{stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.zc95-roadplot .zc94-hit{cursor:crosshair}.zc95-roadplot .zc94-picked .zc94-point{stroke:#fff;stroke-width:2;fill:#333fb4;r:4.5px}
+.zc95-roadplot .zc94-inspector{background:#eef0fa;border-top:1px solid #d7d9e8}
+.zc95-roadplot .zc94-inspector output{line-height:1.6;color:#292e53}
+.zc95-foot{display:block;margin:0;padding:.45rem .75rem .6rem;color:#4e5264;background:#f4f4f8;font-size:.77rem;line-height:1.45}
+@media(max-width:420px){.zc95-key{gap:.3rem .7rem;padding:.6rem .65rem .25rem}.zc95-key span::before{width:.9rem}}

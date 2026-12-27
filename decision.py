@@ -33,7 +33,7 @@ def create(pre,root,shell,assets):
     p=shell('Decarbonization Planning Studio','Free public beta for industrial energy scenario screening and planning.','workspace/',body)
     p=p.replace('<main class="shell main narrow" id="main">','<main class="shell main decision-main" id="main">',1)
     p=p.replace('aria-current="page" href="'+pre+'#main"','href="'+pre+'#main"').replace('href="'+pre+'workspace/"','aria-current="page" href="'+pre+'workspace/"',1)
-    return p.replace('</body>','<script>window.ZCDecision='+json.dumps(cfg,separators=(',',':'))+'</script>'+''.join('<script defer src="'+pre+name+'"></script>' for name in ('studio-example.js','studio-charts.js','decision-plan.js','decision-calc.js','decision-discover.js','plan41.js','roadmap6.js','decision-nav.js'))+'</body>')
+    return p.replace('</body>','<script>window.ZCDecision='+json.dumps(cfg,separators=(',',':'))+'</script>'+''.join('<script defer src="'+pre+name+'"></script>' for name in ('studio-example.js','studio-charts.js','decision-plan.js','decision-calc.js','decision-discover.js','plan41.js','roadmap-actions.js','roadmap6.js','decision-nav.js'))+'</body>')
 def related_url(pre,r):
     tags=[x for x in (r.get('equipmentTags') or []) if x!='Equipment not specified']
     systems=[x for x in (r.get('systemFamilies') or []) if x!='Other / multi-system']

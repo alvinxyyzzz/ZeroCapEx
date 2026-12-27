@@ -1,9 +1,9 @@
 """Static scaffold for a local-only multi-year portfolio. No data-entry forms submit."""
 def markup():
-    return '''<section id="roadmap" class="zp-block zr-unit" aria-labelledby="zr-title"><p class="kicker">ROADMAP / SCENARIOS</p><h2 id="zr-title">Roadmap &amp; scenarios</h2><p>Put your shortlist on a timeline. See when savings arrive, what each year costs and how far the portfolio is from your target.</p>
+    return '''<section id="roadmap" class="zp-block zr-unit" aria-labelledby="zr-title"><p class="kicker">ROADMAP / SCENARIOS</p><h2 id="zr-title">Roadmap &amp; scenarios</h2><p>Choose or create site actions here. Move them in time and see how your facility’s pathway compares with doing nothing and with your target.</p>
 <div class="zr-note">Screening model, not a savings guarantee. Site inputs stay in this tab unless you explicitly save them on this device.</div>
-<fieldset id="zr-controls" disabled><legend class="kicker">Scenario builder</legend><div id="zr-app"></div></fieldset>
-<div id="zr-results" role="region" aria-label="Roadmap results"></div>
+<div class="zr95-workbench"><div class="zr95-preview"><div id="zr-results" role="region" aria-label="Roadmap results"></div></div><fieldset id="zr-controls" disabled><legend class="kicker">Scenario builder</legend><div id="zr-app"></div></fieldset>
+</div><div id="zr95-output-detail" aria-label="Annual data and scenario comparison"></div>
 <details class="zr-method"><summary>Scope &amp; calculation rules</summary>
 <p>Start and completion are calendar years. Upfront equipment and other investment are spread evenly across those years. Enter the share of one year's savings realized in the completion year. Full annual savings follow until the stated useful life is exhausted. The baseline year is historical and cannot contain scheduled measures. No discounting in the roadmap: use MACC for annualized net abatement cost.</p>
 <p>With annual growth entered, BAU compounds from the historical baseline while holding resource and emissions intensity constant. Blank growth retains a flat absolute BAU; for an intensity target the entered base and target output interpolate linearly. Optional Scope 1 and Scope 2 inputs must share an accounting boundary and basis; their sum is the site total, not a prediction of separate scope reductions. Annual benefit/OPEX are undiscounted, based on operational fractions and currency-matched inputs; procurement premium stays separate. A change in output alone is not a physical saving. Target lines interpolate from base to end year.</p>

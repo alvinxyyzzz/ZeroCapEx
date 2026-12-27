@@ -39,6 +39,15 @@ const link=(t,h,cls)=>{const n=node('a',t,cls);n.href=new URL(h,base);return n};
 const btn=(t,fn)=>{const n=node('button',t,'btn light');n.type='button';n.onclick=fn;return n};
 const slug=x=>String(x).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,140);
 const href=r=>r.bucket?'archive/'+encodeURIComponent(r.bucket)+'/#'+encodeURIComponent(slug(r.id)):'cases/'+encodeURIComponent(r.slug||slug(r.id))+'/';
+// On-demand, local search over the same public indexes as evidence discovery.
+window.ZCRoadmapEvidence=async function find(q){
+ const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);if(!terms.length)return {count:0,rows:[]};
+ const sets=await Promise.all([featured(),extra()]);let count=0;const top=[];
+ for(const set of sets)for(const r of set){const t=String(r.title||r.id).toLowerCase(),id=String(r.id).toLowerCase(),words=[t,id,r.country,r.system,r.sector].join(' ').toLowerCase();
+   if(!terms.every(k=>words.includes(k)))continue;count++;const weight=id===terms.join(' ')?9:t.includes(terms.join(' '))?4:terms.every(k=>t.includes(k))?3:1;
+   top.push({r,weight});top.sort((a,b)=>b.weight-a.weight);if(top.length>8)top.pop();}
+ return {count,rows:top.map(({r})=>({title:r.title||r.id,system:r.system||'',id:r.id,country:r.country||'',source:new URL(href(r),base).href}))};
+};
 const fmt=x=>numeric(x)===null?'Not reported':numeric(x).toLocaleString('en-US',{maximumFractionDigits:4});
 const money=r=>numeric(r.investment)===null?'Not reported':(r.investment?.currency||r.currency||'Currency unspecified')+' '+fmt(r.investment);
 const pay=r=>r.paybackUpperBoundYearsExclusive===1?'<1 yr (source bound)':numeric(r.paybackYears)===null?'Not reported':fmt(r.paybackYears)+' yr';

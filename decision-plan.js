@@ -71,11 +71,25 @@
      const vals=E('div',undefined,'zp-row-values');for(const [k,u] of [['energyKwh','kWh/yr'],['emissionT','tCO₂e/yr'],['equipmentCapex',r.currency+' equipment CAPEX'],['otherCapex',r.currency+' other upfront']])vals.append(E('span',fmt(r[k])+' '+u));item.append(vals);
      if(r.notes)item.append(E('p',r.notes,'zp-note'));
      item.append(E('p',(r.overlap?'Overlap group: '+r.overlap+' · ':'')+(r.overlapReview?'Non-overlap reviewed':'Needs non-overlap review'),'zp-caption'));
-     const controls=E('div',undefined,'zp-tools'),label=E('label',undefined,'zp-check');const ck=E('input');ck.type='checkbox';ck.checked=r.include;ck.addEventListener('change',()=>{r.include=ck.checked;rows.forEach(x=>x.overlapReview=false);dirty('Scenario selection changed; please review overlaps.');});label.append(ck,document.createTextNode('Include in scenario'));
+     const controls=E('div',undefined,'zp-tools'),label=E('label',undefined,'zp-check');const ck=E('input');ck.type='checkbox';ck.checked=r.include;ck.addEventListener('change',()=>{setIncluded(r.planId,ck.checked);});label.append(ck,document.createTextNode('Include in scenario'));
      controls.append(label,button('Quantify',()=>{if(document.dispatchEvent(new CustomEvent('zc:link-action',{detail:{...r},cancelable:true})))location.hash='calculate';}),button('Edit',()=>edit(i)),button('Move up',()=>shift(i,-1),i===0),button('Move down',()=>shift(i,1),i===rows.length-1),button('Remove',()=>{rows.splice(i,1);reset();dirty('Action removed.');}));item.append(controls);list.append(item);
    });scenario();document.dispatchEvent(new CustomEvent('zc:roadmap-rows',{detail:rows.map(r=>({...r}))}));
  }
- form.addEventListener('submit',e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(form));raw.overlapReview=form.elements.overlapReview.checked;const r=normalize(raw);if(!r.title)return;if(editing<0&&rows.length>=500){notice('Plan limit is 500 actions.');return;}if(editing>=0){r.include=rows[editing].include;r.planId=rows[editing].planId;const old=rows[editing];if(fields.some(k=>k!=='overlapReview'&&old[k]!==r[k]))rows.forEach(x=>x.overlapReview=false);rows[editing]=r;}else{rows.forEach(x=>x.overlapReview=false);rows.push(r);}reset();by('zp-editor').open=false;dirty('Action saved to current session.');});
+ // Shared API: all editors write the same normalized records. Never use DOM clicks to emulate edits.
+ function commitManual(raw,id=null){
+   const r=normalize(raw),i=id===null?-1:rows.findIndex(x=>x.planId===id);
+   if(!r.title)return {error:'Enter an action name.'};
+   if(id!==null&&i<0)return {error:'This action was removed. Reopen an existing action or add a new one.'};
+   if(i<0&&rows.length>=500)return {error:'Plan limit is 500 actions.'};
+   if(i>=0){const old=rows[i];r.include=old.include;r.planId=old.planId;
+     if(fields.some(k=>k!=='overlapReview'&&old[k]!==r[k]))rows.forEach(x=>x.overlapReview=false);rows[i]=r;
+   }else{rows.forEach(x=>x.overlapReview=false);rows.push(r);}
+   dirty('Action saved to current session.');return {id:r.planId};
+ }
+ function setIncluded(id,include){const r=rows.find(x=>x.planId===id);if(!r||r.include===include)return;r.include=include;rows.forEach(x=>x.overlapReview=false);dirty('Scenario selection changed; please review overlaps.');}
+ function reviewed(id,checked){const r=rows.find(x=>x.planId===id);if(!r||r.overlapReview===checked)return;r.overlapReview=checked;dirty('Overlap review updated.');}
+ window.ZCPortfolio=Object.freeze({commitManual,setIncluded,reviewed});
+ form.addEventListener('submit',e=>{e.preventDefault();const raw=Object.fromEntries(new FormData(form));raw.overlapReview=form.elements.overlapReview.checked;const saved=commitManual(raw,editing<0?null:rows[editing]?.planId);if(saved.error){notice(saved.error);return;}reset();by('zp-editor').open=false;});
  by('zp-cancel').addEventListener('click',()=>{reset();by('zp-editor').open=false;});
  document.addEventListener('zc:add-measure',e=>{if(!e.detail)return;const r=normalize(e.detail);if(!r.title)return;if(rows.length>=500){notice('Plan limit is 500 actions.');return;}r.overlapReview=false;rows.forEach(x=>x.overlapReview=false);rows.push(r);reset();dirty('Added '+r.title+' to current session. Review its assumptions.');});
  document.addEventListener('zc:upsert-measure',e=>{const r=normalize(e.detail||{});if(!r.title)return;const i=rows.findIndex(x=>x.planId===r.planId);if(i<0&&rows.length>=500){notice('Plan limit is 500 actions.');return;}rows.forEach(x=>x.overlapReview=false);r.overlapReview=false;if(i>=0){r.include=rows[i].include;rows[i]=r;}else rows.push(r);reset();dirty(i>=0?'Linked calculator action updated.':'Linked calculator action added.');});
