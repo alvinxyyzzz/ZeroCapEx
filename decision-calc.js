@@ -76,6 +76,11 @@ el('add-scenario').onclick=()=>{
 };
 d.addEventListener('zc:roadmap-rows',ev=>{if(!linkedAction||!Array.isArray(ev.detail))return;const found=ev.detail.find(x=>x.planId===linkedPlanId);if(found){linkedAction={...found};linkMessage();}else{linkedAction=null;linkedPlanId=null;linkMessage();el('add-scenario').textContent='Add scenario to action plan →';}});
 d.addEventListener('zc:choose-method',e=>{const m=typeof e.detail==='string'?e.detail:e.detail?.method;const map={AIR_LEAK:'air',LIGHT_HOURS:'lighting'};if(map[m]){el('method').value=map[m];fields();render()}});
+if(window.ZCExample){
+ const r=window.ZCExample.rows[0];linkedAction={...r};linkedPlanId=r.planId;
+ for(const [id,val] of Object.entries({'measure-title':r.title,method:'air','energy-unit':'kWh',base:100000,after:80000,tariff:0.10,factor:0.50,currency:'USD',equipment:1000,other:0,recurring:200,life:5,benefits:0,boundary:'Fictional matched annual compressor service','tariff-source':'Illustrative only','factor-source':'Illustrative only'}))put(id,val);
+ el('matched').checked=true;el('add-scenario').textContent='Update linked action →';linkMessage();
+}
 fields();render();
 
  document.querySelectorAll('#zc-calc-form,#zc-finance-form').forEach(form=>{const gate=form.querySelector('[data-zc-gate]');if(gate)gate.disabled=false});

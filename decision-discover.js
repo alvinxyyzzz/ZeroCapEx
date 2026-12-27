@@ -73,6 +73,7 @@ updateMeasure();
 // One explicit transfer from the evidence library. Read IDs from this tab,
 // resolve only against the public catalog, and never inherit source economics.
 async function receiveSelected(){
+ if(window.ZCExample)return;
  let list=[];const key='zc.transfer.public-evidence.v1',direct=['#plan','#roadmap'].includes(location.hash)&&initial.get('reference');
  try{const raw=sessionStorage.getItem(key);if(raw){const queued=JSON.parse(raw);if(Array.isArray(queued))list=queued;}}catch{}
  if(direct)list.push(direct);

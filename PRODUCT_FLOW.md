@@ -1,4 +1,4 @@
-# ZeroCapEx MVP purpose & acceptance (v9.3.1)
+# ZeroCapEx MVP purpose & acceptance (v9.4.0)
 Product objective: help industrial facilities with limited data and capital identify relevant real precedents, establish site-specific inputs, compare investments and plan a feasible reduction pathway. APAC-first is an ordering and source-acquisition priority; it is not a claim of validated commercial demand or market representativeness. No paid features, enterprise account management, automatic engineering recommendation, supplier ranking or optimization claim in this release.
 
 | Public surface | User decision it supports | Primary action |
@@ -17,3 +17,5 @@ Application behavior: public estimates are references only, never copied to site
 
 ## v9.3 usability audit
 The floor illustration is a local-only, reversible mini-game: Pip visits the equipment, and each station displays its state. No simulated result is used as real facility evidence. Only the main Explore action plans CTA enters the library from this panel area. A wide desktop viewport displays evidence next to the filter controls; narrower screens start with collapsed filters and a direct result jump. Search terms narrow available technical facets. Applied filters show the selected category without unrelated counts. The public reference shortlist survives same-tab evidence browsing and clears on transfer; sparse source records are labeled with missing outcomes rather than repeated blanks. Source collection counts include the archive. MACC budget and payback preference persist alongside the other scenario assumptions. None of these refinements change the underlying evidence or validate commercial adoption. Priority remaining gaps are non-US reporting completeness, engineering review, and independent factory-user testing.
+
+Planning Studio includes a three-action fictional factory, opened separately and processed only in memory. It never reads, saves or clears the visitor’s plan, roadmap, or evidence queue. MACC and annual roadmap graphs retain dimensional meaning across device sizes, expose exact values via touch and keyboard, and preserve missing-year gaps.

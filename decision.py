@@ -21,7 +21,8 @@ def create(pre,root,shell,assets):
     taskbar='<div class="dw-taskbar" hidden aria-label="Current workspace task"><div><span class="dw-task-index" id="dw-task-index">01 / PLAN</span><span id="dw-task-name">Action Plan</span></div><span class="dw-active-state" id="dw-task-state">Not started</span></div>'
     footer='<p class="dw-bottom-note">You can switch tasks at any time. Your committed action plan and roadmap stay in this tab while you browse. Save on this device to keep them longer. <a href="'+pre+'sources/">Evidence and limitations</a></p>'
     subnav='<nav class="studio-subnav" id="calculator-tabs" aria-label="Calculator categories" hidden><a href="#calculate">Energy &amp; carbon</a><a href="#finance">Economics &amp; OPEX</a></nav><nav class="studio-subnav" id="research-tabs" aria-label="Library research tools" hidden><a href="#fit">Applicability</a><a href="#plan">Action Plan →</a><a href="#calculate">Calculators →</a><a href="'+pre+'actions/">Back to Action Library ↗</a></nav>'
-    body='<div class="dw-page">'+intro+mobile+'<div class="dw-frame">'+rail+'<div class="dw-work-area" id="dw-work-area">'+taskbar+subnav+'<div id="dw-feedback" role="status" class="dw-feedback" hidden></div><div class="dw-body">'+discovery(pre)+calc_layout(calculation(pre))+plan_layout(planning(pre))+roadmap()+'</div>'+footer+'</div></div></div>'
+    example='<aside class="zc94-example" id="zc94-example" aria-label="Worked example" hidden><p id="zc94-hint"></p><a id="zc94-open" href="?example=factory#plan" target="_blank" rel="noopener noreferrer">Open worked example ↗</a><button type="button" id="zc94-jump" hidden>View chart ↓</button></aside>'
+    body='<div class="dw-page">'+intro+mobile+'<div class="dw-frame">'+rail+'<div class="dw-work-area" id="dw-work-area">'+taskbar+subnav+example+'<div id="dw-feedback" role="status" class="dw-feedback" hidden></div><div class="dw-body">'+discovery(pre)+calc_layout(calculation(pre))+plan_layout(planning(pre))+roadmap()+'</div>'+footer+'</div></div></div>'
     # Fail closed: no native network form submission even if the scripts
     # fail to load. Each individual module enables its own controls only
     # after attaching its required event handlers.
@@ -32,7 +33,7 @@ def create(pre,root,shell,assets):
     p=shell('Decarbonization Planning Studio','Free public beta for industrial energy scenario screening and planning.','workspace/',body)
     p=p.replace('<main class="shell main narrow" id="main">','<main class="shell main decision-main" id="main">',1)
     p=p.replace('aria-current="page" href="'+pre+'#main"','href="'+pre+'#main"').replace('href="'+pre+'workspace/"','aria-current="page" href="'+pre+'workspace/"',1)
-    return p.replace('</body>','<script>window.ZCDecision='+json.dumps(cfg,separators=(',',':'))+'</script>'+''.join('<script defer src="'+pre+name+'"></script>' for name in ('decision-plan.js','decision-calc.js','decision-discover.js','plan41.js','roadmap6.js','decision-nav.js'))+'</body>')
+    return p.replace('</body>','<script>window.ZCDecision='+json.dumps(cfg,separators=(',',':'))+'</script>'+''.join('<script defer src="'+pre+name+'"></script>' for name in ('studio-example.js','studio-charts.js','decision-plan.js','decision-calc.js','decision-discover.js','plan41.js','roadmap6.js','decision-nav.js'))+'</body>')
 def related_url(pre,r):
     tags=[x for x in (r.get('equipmentTags') or []) if x!='Equipment not specified']
     systems=[x for x in (r.get('systemFamilies') or []) if x!='Other / multi-system']

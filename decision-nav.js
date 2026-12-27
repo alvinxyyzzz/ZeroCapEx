@@ -15,7 +15,7 @@
    snap('dw-snap-energy',energy);snap('dw-snap-carbon',carbon);snap('dw-snap-pay',pay);
    const planCount=document.querySelectorAll('#zp-list .zp-row').length; snap('dw-snap-plan',planCount+' '+(planCount===1?'action':'actions'));
    const planStatus=by('zp-status')?.textContent||'';
-   snap('dw-save-status',/saved local|saved only|plan saved/i.test(planStatus)?'Saved on this device.':/Tab storage unavailable/i.test(planStatus)?'Save on this device before leaving.':'Committed actions stay in this tab. Save on this device for later.');
+   snap('dw-save-status',window.ZCExample?'Fictional example · temporary, never saved.':/saved local|saved only|plan saved/i.test(planStatus)?'Saved on this device.':/Tab storage unavailable/i.test(planStatus)?'Save on this device before leaving.':'Committed actions stay in this tab. Save on this device for later.');
    const caseCount=document.querySelectorAll('#zc-case-results .zc-match-card').length, caseStatus=by('zc-case-status')?.textContent||'';
    states.discover=caseCount?'Results available':/eligible records/.test(caseStatus)?'No matching cases':'Not started';
    const fit=by('zc-fit-result')?.querySelector('.zc-fit-output');
@@ -44,6 +44,11 @@
    links.forEach(a=>{if(a.dataset.step===main)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
    select.value=research?'':main;mobile.hidden=research;
    for(const [nav,shown] of [[by('calculator-tabs'),calculator],[by('research-tabs'),research]]){if(!nav)continue;nav.hidden=!shown;for(const a of nav.querySelectorAll('a')){if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
+   const demo=Boolean(window.ZCExample),hint=by('zc94-hint'),bar=by('zc94-example'),open=by('zc94-open'),jump=by('zc94-jump');
+   bar.hidden=research;const tips={plan:'Start with three separate measures at one fictional factory.',calculate:'Adjust the factory’s compressor use and see the effect on energy and emissions.',finance:'See how USD 1,000 upfront and USD 1,800 in annual net benefit determine payback.',scenario:'Compare three measures that save money, break even or cost money per tonne.',roadmap:'Move a project one year later and see when the factory misses its target.'};
+   hint.replaceChildren();const lead=document.createElement('strong');lead.textContent=demo?'FICTIONAL EXAMPLE · ':'Worked example · ';hint.append(lead,document.createTextNode((tips[id]||'')+' '+(demo?'Changes are temporary. Close this tab to return to your plan.':'Opens separately; your plan stays untouched.')));
+   if(!demo){open.href='?example=factory#'+id;open.textContent='Open worked example ↗';open.hidden=false;}else{open.hidden=true;open.style.display='none';}
+   jump.hidden=!['scenario','roadmap'].includes(id);jump.onclick=()=>{const dest=by(id==='scenario'?'zp-macc':'zr-results');const target=id==='scenario'&&!dest.childElementCount?by('zp41-curve-empty'):dest;target.tabIndex=-1;target.focus({preventScroll:true});document.dispatchEvent(new CustomEvent('zc:go-to',{detail:target}));};
    const title=by('dw-title');if(title)title.textContent=research?'Action Library research.':'Decarbonization planning.';
    snap('dw-phase-label',research?'ACTION LIBRARY':'PLANNING STUDIO');
    snap('dw-phase-description',research?'Find comparable cases and screen evidence gaps. Add public research references into your action plan without copying historical savings.':'Build a portfolio, calculate savings, compare investments and model your pathway. All tools use the same action plan and your own facility assumptions.');

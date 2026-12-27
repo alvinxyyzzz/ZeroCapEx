@@ -17,7 +17,7 @@
    for(const btn of controls.querySelectorAll('button'))if(btn.textContent==='Remove')btn.classList.add('zp41-remove');
   }
   if(empty)empty.hidden=Boolean(macc.querySelector('.zp-macc-row'));
-  const chart=macc.querySelector('.zp-macc-svg');if(chart&&!chart.parentElement.classList.contains('zp41-chart-viewport')){
+  const chart=macc.querySelector('.zp-macc-svg');if(chart&&!chart.closest('.zc94-plot')&&!chart.parentElement.classList.contains('zp41-chart-viewport')){
    const frame=document.createElement('div');frame.className='zp41-chart-viewport';frame.setAttribute('role','region');frame.setAttribute('aria-label','Marginal abatement curve, scroll horizontally on small screens');frame.tabIndex=0;
    chart.before(frame);frame.append(chart);
   }

@@ -26,6 +26,7 @@
  await pg.getByRole('button',{name:'Save roadmap on this device'}).click();a((await pg.locator('.zr-actions').innerText()).includes('Roadmap and shortlist saved'));await pg.reload();await pg.waitForSelector('#roadmap:visible');a.equal(await pg.locator('.zr-schedule-line input').nth(0).inputValue(),'2026');a((await pg.locator('#zr-results tbody tr').nth(2).innerText()).includes('530'));
  pg.once('dialog',d=>d.accept());await pg.getByRole('button',{name:'Clear roadmap',exact:true}).click();a.equal(await pg.evaluate(()=>localStorage.getItem('zerocapex.roadmap.v1')),null);a.equal(await pg.locator('#zp-list .zp-row').count(),1);a.equal(await pg.locator('#zr-base').inputValue(),'');a.deepEqual(leak,[]);a.deepEqual(err,[]);await pg.close();
  console.log(width+'px: shortlist → schedule → dynamic curve → annual RE → explicit save/reload/clear; no site data requests or overflow. PASS');}
+ await require("./qa_studio94.cjs")(b,home);
  const pickerPage=await b.newPage({viewport:{width:920,height:820}});
  await pickerPage.goto(home+'cases/in-cond-ca01/');await pickerPage.getByRole('link',{name:'Add to Action Plan'}).click();
  await pickerPage.locator('#zp-list .zp-row:visible').first().waitFor();a.equal(await pickerPage.locator('#zp-list .zp-row').count(),1);
